@@ -234,6 +234,7 @@ export interface MediaAsset {
   filename: string;
   originalName: string;
   url: string;
+  storagePath?: string;
   mimeType: string;
   size: number;
   folder: string;

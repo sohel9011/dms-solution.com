@@ -2,16 +2,40 @@ import { collection, deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/fi
 import { MediaAsset } from '../types/portfolio';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 
-export async function uploadMediaFile(file: File, folder = 'general'): Promise<MediaAsset> {
+const ALLOWED_MEDIA_FOLDERS = new Set([
+  'profile',
+  'cover',
+  'logo',
+  'projects',
+  'services',
+  'gallery',
+  'certificates',
+]);
+
+function normalizeMediaFolder(folder: string): string {
+  const lower = (folder || '').trim().toLowerCase();
+  if (ALLOWED_MEDIA_FOLDERS.has(lower)) return lower;
+  const folderMap: Record<string, string> = {
+    library: 'gallery',
+    general: 'gallery',
+    branding: 'logo',
+    seo: 'cover',
+    testimonials: 'profile',
+  };
+  return folderMap[lower] || 'gallery';
+}
+
+export async function uploadMediaFile(file: File, folder = 'gallery'): Promise<MediaAsset> {
   const user = auth.currentUser;
   if (!user) {
     throw new Error('Administrator authentication is required to upload files.');
   }
 
+  const normalizedFolder = normalizeMediaFolder(folder);
   const idToken = await user.getIdToken();
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('folder', folder);
+  formData.append('folder', normalizedFolder);
 
   const response = await fetch('/api/media/upload', {
     method: 'POST',
@@ -22,8 +46,10 @@ export async function uploadMediaFile(file: File, folder = 'general'): Promise<M
   });
 
   if (!response.ok) {
-    const errBody = await response.json().catch(() => ({ error: 'Upload failed' }));
-    throw new Error(errBody.error || 'Failed to upload image file.');
+    const errBody = await response.json().catch(() => null);
+    throw new Error(
+      errBody?.error || `Failed to upload image file (HTTP ${response.status}).`
+    );
   }
 
   const uploaded = (await response.json()) as {
@@ -40,13 +66,15 @@ export async function uploadMediaFile(file: File, folder = 'general'): Promise<M
   const mediaPath = `media/${mediaId}`;
 
   try {
+    const url = (uploaded.url || '').slice(0, 1000);
     const record = {
-      filename: uploaded.filename,
-      originalName: uploaded.originalName,
-      url: uploaded.url,
-      mimeType: uploaded.mimeType,
-      size: uploaded.size,
-      folder: uploaded.folder,
+      filename: (uploaded.filename || file.name || 'image').slice(0, 255),
+      originalName: (uploaded.originalName || file.name || 'image').slice(0, 255),
+      url,
+      storagePath: url.slice(0, 400),
+      mimeType: (uploaded.mimeType || file.type || 'image/jpeg').slice(0, 100),
+      size: Number(uploaded.size ?? file.size ?? 0),
+      folder: normalizeMediaFolder(uploaded.folder || normalizedFolder),
       uploadedBy: user.uid,
       createdAt: serverTimestamp(),
     };

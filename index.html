@@ -105,6 +105,7 @@
       .container {
         width: 100%;
         max-width: 1280px;
+        min-width: 0;
         margin: 0 auto;
         padding-left: 24px;
         padding-right: 24px;
@@ -453,11 +454,17 @@
       .section-block {
         position: relative;
         z-index: 10;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: clip;
         padding: 76px 0;
         border-bottom: 1px solid var(--dms-border);
       }
 
       .glass-card {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: break-word;
         border-radius: 16px;
         border: 1px solid rgba(15, 23, 42, 0.08);
         background: rgba(255, 255, 255, 0.92);
@@ -500,46 +507,56 @@
       /* Grids */
       .hero-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        min-width: 0;
         gap: 32px;
         align-items: stretch;
       }
 
       .split-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        min-width: 0;
         gap: 32px;
         align-items: stretch;
       }
 
       .grid-2 {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        min-width: 0;
         gap: 20px;
       }
 
       .grid-3 {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        min-width: 0;
         gap: 20px;
       }
 
       .grid-4 {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        min-width: 0;
         gap: 16px;
       }
 
       @media (min-width: 768px) {
-        .grid-2 { grid-template-columns: repeat(2, 1fr); gap: 24px; }
-        .grid-3 { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+        .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+        .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
       }
 
       @media (min-width: 1024px) {
-        .hero-grid { grid-template-columns: 7fr 5fr; gap: 48px; }
-        .split-grid { grid-template-columns: 5fr 7fr; gap: 52px; }
-        .grid-3 { grid-template-columns: repeat(3, 1fr); }
-        .grid-4 { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .hero-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; }
+        .split-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 52px; }
+        .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
         .col-span-2-lg { grid-column: span 2; }
       }
 
@@ -828,9 +845,11 @@
 
       /* Segmented Filters (Mobile scrollable, desktop wrapping) */
       .segmented-bar {
-        display: inline-flex;
+        display: flex;
         flex-wrap: nowrap;
+        width: fit-content;
         max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         gap: 4px;
@@ -3233,19 +3252,19 @@
               <div class="grid-3">
                 ${filteredSkills
                   .map(
-                    (sk) => `<div class="glass-card p-6" style="display:flex;flex-direction:column;gap:14px;">
-                      <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3" style="min-width:0;">
+                    (sk) => `<div class="glass-card p-6" style="display:flex;flex-direction:column;gap:14px;width:100%;min-width:0;">
+                      <div class="flex items-center justify-between gap-3" style="width:100%;min-width:0;">
+                        <div class="flex items-center gap-3" style="flex:1;min-width:0;">
                           <div style="width:40px;height:40px;border-radius:10px;border:1px solid rgba(5,150,105,0.22);background:#ecfdf5;display:flex;align-items:center;justify-content:center;color:#059669;flex-shrink:0;">${svgIcon(sk.icon || 'Code2', 18)}</div>
-                          <div style="min-width:0;">
+                          <div style="flex:1;min-width:0;">
                             <h3 class="text-base text-heading truncate" style="font-weight:600;">${escapeHtml(sk.name)}</h3>
                             <p class="text-xs text-muted truncate">${escapeHtml(sk.category)}</p>
                           </div>
                         </div>
-                        <span class="font-mono text-sm text-cyan tabular-nums" style="font-weight:600;">${Number(sk.level) || 0}%</span>
+                        <span class="font-mono text-sm text-cyan tabular-nums" style="font-weight:600;flex-shrink:0;white-space:nowrap;">${Number(sk.level) || 0}%</span>
                       </div>
-                      <div class="skill-track"><div class="skill-fill" style="width:${Math.max(0, Math.min(100, Number(sk.level) || 0))}%;"></div></div>
-                      ${sk.description ? `<p class="text-xs text-muted">${escapeHtml(sk.description)}</p>` : ''}
+                      <div class="skill-track" style="width:100%;min-width:0;"><div class="skill-fill" style="width:${Math.max(0, Math.min(100, Number(sk.level) || 0))}%;"></div></div>
+                      ${sk.description ? `<p class="text-xs text-muted" style="overflow-wrap:break-word;word-break:break-word;">${escapeHtml(sk.description)}</p>` : ''}
                     </div>`
                   )
                   .join('')}
@@ -5094,7 +5113,7 @@
           return;
         }
         if (audioPlayPending && !restart) return;
-        if (restart || voiceEngine.status === 'ready') {
+        if (restart || voiceEngine.status === 'ready' || audio.ended) {
           try {
             audio.currentTime = 0;
           } catch {}
@@ -5192,28 +5211,19 @@
           voiceEngine.status = 'playing';
           renderVoiceDock();
           return true;
-        } catch {
-          // Try muted pre-roll -> unmute for browsers/WebViews that permit unmuting active muted media
-          try {
-            audio.muted = true;
-            await audio.play();
-            audio.muted = false;
-            await new Promise((r) => setTimeout(r, 90));
-            if (!audio.paused && !audio.muted) {
-              detachFirstGestureListener();
-              voiceEngine.mode = 'audio';
-              voiceEngine.status = 'playing';
-              renderVoiceDock();
-              return true;
-            }
-          } catch {
-            // Browser strictly requires a direct user interaction before unmuted sound
-          }
+        } catch (err) {
+          const name = err && typeof err === 'object' && 'name' in err ? String(err.name) : '';
           try {
             audio.pause();
-            audio.currentTime = 0;
             audio.muted = false;
           } catch {}
+          if (name === 'NotAllowedError') {
+            voiceEngine.status = 'blocked';
+            attachFirstGestureListener();
+            renderVoiceDock();
+            return false;
+          }
+          // Non-autoplay failure: keep ready so user tap or alternate source can play cleanly
           voiceEngine.status = 'blocked';
           attachFirstGestureListener();
           renderVoiceDock();
@@ -5304,7 +5314,12 @@
             }
             return;
           }
-          if (voiceEngine.status === 'playing' && voiceEngine.audioEl && !voiceEngine.audioEl.paused) {
+          if (
+            voiceEngine.status === 'playing' &&
+            voiceEngine.audioEl &&
+            !voiceEngine.audioEl.paused &&
+            !voiceEngine.audioEl.muted
+          ) {
             voiceEngine.audioEl.pause();
             voiceEngine.status = 'paused';
             renderVoiceDock();
@@ -5417,7 +5432,23 @@
         audio.volume = 1.0;
         if ('preservesPitch' in audio) audio.preservesPitch = true;
         audio.playbackRate = speedRate;
+        audio.onplaying = () => {
+          if (voiceEngine.audioEl !== audio) return;
+          if (!audio.muted) {
+            detachFirstGestureListener();
+            voiceEngine.status = 'playing';
+            renderVoiceDock();
+          }
+        };
+        audio.onpause = () => {
+          if (voiceEngine.audioEl !== audio) return;
+          if (!audio.ended && voiceEngine.status === 'playing') {
+            voiceEngine.status = 'paused';
+            renderVoiceDock();
+          }
+        };
         audio.onended = () => {
+          if (voiceEngine.audioEl !== audio) return;
           voiceEngine.status = 'ready';
           renderVoiceDock();
         };

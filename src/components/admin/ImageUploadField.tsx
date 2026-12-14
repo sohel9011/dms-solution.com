@@ -62,7 +62,8 @@ export function ImageUploadField({
 
         <div className="flex-1 w-full space-y-2">
           <input
-            type="url"
+            type="text"
+            inputMode="url"
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
