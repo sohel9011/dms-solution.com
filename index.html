@@ -1340,7 +1340,7 @@
       const PRIMARY_ADMIN_EMAIL = 'sohel901190@gmail.com';
       const OFFICIAL_DMS_LOGO = 'https://i.imgur.com/YMDxajq.png';
       const OFFICIAL_DMS_BANNER = 'https://i.imgur.com/lieLua4.jpg';
-      const LOCAL_DMS_LOGO = '/src/assets/images/dms-logo.png';
+      const LOCAL_DMS_LOGO = './src/assets/images/dms-logo.png';
       function resolveSiteLogo(url) {
         const clean = sanitizeImageUrl(url);
         if (!clean || clean.includes('XjO7IJK')) return OFFICIAL_DMS_LOGO;
@@ -1522,7 +1522,7 @@
       function sanitizeImageUrl(raw) {
         const trimmed = String(raw || '').trim();
         if (!trimmed) return '';
-        if (trimmed.startsWith('/uploads/') || trimmed.startsWith('/src/assets/')) {
+        if (trimmed.startsWith('/uploads/') || trimmed.startsWith('/src/assets/') || trimmed.startsWith('./src/assets/')) {
           return trimmed;
         }
         if (/^data:image\/(png|jpeg|jpg|webp|gif|x-icon);base64,[a-zA-Z0-9+/=]+$/i.test(trimmed)) {
@@ -1750,7 +1750,10 @@
 
       function navigateTo(path, replace = false) {
         const clean = path.startsWith('/') ? path : `/${path}`;
-        const useHashRouting = window.location.protocol === 'file:' || window.location.pathname.endsWith('.html');
+        const useHashRouting =
+          window.location.protocol === 'file:' ||
+          window.location.pathname.endsWith('.html') ||
+          window.location.hostname.endsWith('github.io');
         const nextUrl = useHashRouting ? (clean === '/' ? '#/' : `#${clean}`) : clean;
         try {
           if (replace) {
@@ -5050,10 +5053,26 @@
         window.removeEventListener('keydown', handleFirstPageGesture, true);
       }
 
+      function isStaticSubpathHost() {
+        return (
+          window.location.hostname.endsWith('github.io') ||
+          window.location.protocol === 'file:' ||
+          window.location.pathname.endsWith('.html')
+        );
+      }
+
+      function getStaticVoiceCandidates() {
+        return isStaticSubpathHost()
+          ? ['./public/assets/audio/dms-welcome-bn.mp3', './assets/audio/dms-welcome-bn.mp3', '/assets/audio/dms-welcome-bn.mp3']
+          : ['/assets/audio/dms-welcome-bn.mp3', './assets/audio/dms-welcome-bn.mp3', './public/assets/audio/dms-welcome-bn.mp3'];
+      }
+
       function ensurePlayableStaticAudio(vCfg, speedRate = 1.04) {
         if (!voiceEngine.audioEl || voiceEngine.audioEl.error) {
-          const fallbackSrc = voiceEngine.audioEl?.error ? './assets/audio/dms-welcome-bn.mp3' : '/assets/audio/dms-welcome-bn.mp3';
-          createInstantAudioElement(fallbackSrc, vCfg, true, speedRate);
+          const candidates = getStaticVoiceCandidates();
+          const currentIdx = typeof voiceEngine.audioEl?.dataset?.candIdx === 'string' ? Number(voiceEngine.audioEl.dataset.candIdx) : -1;
+          const nextIdx = currentIdx >= 0 && currentIdx + 1 < candidates.length ? currentIdx + 1 : 0;
+          createInstantAudioElement(candidates[nextIdx], vCfg, true, speedRate, nextIdx);
         }
         return voiceEngine.audioEl;
       }
@@ -5283,48 +5302,50 @@
       }
 
       async function fetchNaturalBengaliAudioBlob(vCfg) {
-        try {
-          const resp = await fetch('/api/voice/welcome', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              brandName: vCfg.brandName,
-              ownerName: vCfg.ownerName,
-              tagline: vCfg.tagline,
-              aboutText: vCfg.aboutText,
-              voiceName: vCfg.voiceName,
-              customScript: vCfg.customScript,
-            }),
-          });
-          if (resp.ok) {
-            const b = await resp.blob();
-            if (b.size > 1000) return b;
+        if (!isStaticSubpathHost()) {
+          try {
+            const resp = await fetch('/api/voice/welcome', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                brandName: vCfg.brandName,
+                ownerName: vCfg.ownerName,
+                tagline: vCfg.tagline,
+                aboutText: vCfg.aboutText,
+                voiceName: vCfg.voiceName,
+                customScript: vCfg.customScript,
+              }),
+            });
+            if (resp.ok) {
+              const b = await resp.blob();
+              if (b.size > 1000) return b;
+            }
+          } catch {
+            // Try server natural Bengali endpoint next
           }
-        } catch {
-          // Try server natural Bengali endpoint next
+
+          try {
+            const bnResp = await fetch('/api/voice/bengali-tts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                brandName: vCfg.brandName,
+                ownerName: vCfg.ownerName,
+                tagline: vCfg.tagline,
+                aboutText: vCfg.aboutText,
+                customScript: vCfg.customScript,
+              }),
+            });
+            if (bnResp.ok) {
+              const b = await bnResp.blob();
+              if (b.size > 1000) return b;
+            }
+          } catch {
+            // Static hosting fallback next
+          }
         }
 
-        try {
-          const bnResp = await fetch('/api/voice/bengali-tts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              brandName: vCfg.brandName,
-              ownerName: vCfg.ownerName,
-              tagline: vCfg.tagline,
-              aboutText: vCfg.aboutText,
-              customScript: vCfg.customScript,
-            }),
-          });
-          if (bnResp.ok) {
-            const b = await bnResp.blob();
-            if (b.size > 1000) return b;
-          }
-        } catch {
-          // Static hosting fallback next
-        }
-
-        for (const staticUrl of ['/assets/audio/dms-welcome-bn.mp3', './assets/audio/dms-welcome-bn.mp3']) {
+        for (const staticUrl of getStaticVoiceCandidates()) {
           try {
             const fileResp = await fetch(staticUrl);
             if (fileResp.ok) {
@@ -5338,11 +5359,12 @@
         return null;
       }
 
-      function createInstantAudioElement(srcUrl, vCfg, fromUserGesture, speedRate = 1.0) {
+      function createInstantAudioElement(srcUrl, vCfg, fromUserGesture, speedRate = 1.0, candidateIdx = -1) {
         if (voiceEngine.audioEl) {
           voiceEngine.audioEl.pause();
         }
         const audio = new Audio(srcUrl);
+        audio.dataset.candIdx = String(candidateIdx);
         audio.preload = 'auto';
         audio.volume = 1.0;
         if ('preservesPitch' in audio) audio.preservesPitch = true;
@@ -5352,8 +5374,10 @@
           renderVoiceDock();
         };
         audio.onerror = () => {
-          if (srcUrl === '/assets/audio/dms-welcome-bn.mp3') {
-            const fallbackAudio = createInstantAudioElement('./assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture, speedRate);
+          const candidates = getStaticVoiceCandidates();
+          const nextIdx = candidateIdx >= 0 ? candidateIdx + 1 : 0;
+          if (!srcUrl.startsWith('blob:') && nextIdx < candidates.length && candidates[nextIdx] !== srcUrl) {
+            const fallbackAudio = createInstantAudioElement(candidates[nextIdx], vCfg, fromUserGesture, speedRate, nextIdx);
             if (fromUserGesture) {
               fallbackAudio.play().then(() => {
                 detachFirstGestureListener();
@@ -5396,11 +5420,12 @@
         voiceEngine.loadedKey = vCfg.key;
         voiceEngine.mode = 'audio';
         voiceEngine.collapsed = false;
+        const firstStaticUrl = getStaticVoiceCandidates()[0];
 
         // Instant zero-latency playback path for default Bengali female guide (already sped-up & loudnormed in MP3)
         if (isDefaultStatic) {
           voiceEngine.usingDefaultStaticAudio = true;
-          const instantAudio = createInstantAudioElement('/assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture, 1.04);
+          const instantAudio = createInstantAudioElement(firstStaticUrl, vCfg, fromUserGesture, 1.04, 0);
           attachFirstGestureListener();
           voiceEngine.status = 'loading';
           renderVoiceDock();
@@ -5419,7 +5444,7 @@
         }
 
         // Pre-warm static audio immediately so synchronous tap works even before custom TTS fetch resolves
-        createInstantAudioElement('/assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture, 1.04);
+        createInstantAudioElement(firstStaticUrl, vCfg, fromUserGesture, 1.04, 0);
         attachFirstGestureListener();
         voiceEngine.usingDefaultStaticAudio = false;
         voiceEngine.status = 'loading';
@@ -6045,7 +6070,7 @@
             }
             const customTxt = (sec.welcomeVoiceScript || '').trim();
             if (!customTxt && selectedVoice === 'Kore') {
-              const audio = new Audio('/assets/audio/dms-welcome-bn.mp3');
+              const audio = new Audio(getStaticVoiceCandidates()[0]);
               audio.volume = 1.0;
               if ('preservesPitch' in audio) audio.preservesPitch = true;
               audio.playbackRate = 1.04;
