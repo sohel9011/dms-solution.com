@@ -1,3 +1,4 @@
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import 'dotenv/config';
 import crypto from 'crypto';
 import express, { NextFunction, Request, Response } from 'express';
@@ -36,6 +37,122 @@ const ALLOWED_ADMIN_EMAILS = new Set(
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean)
 );
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY || '',
+  httpOptions: {
+    headers: {
+      'User-Agent': 'aistudio-build',
+    },
+  },
+});
+
+// speechMetadata and speechConfig require v1beta on @google/genai >= 2.29.1
+const ttsAi = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY || '',
+  apiVersion: 'v1beta',
+  httpOptions: {
+    headers: {
+      'User-Agent': 'aistudio-build',
+    },
+  },
+});
+
+const ALLOWED_TTS_VOICES = new Set(['Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr']);
+const voiceAudioCache = new Map<string, { wav: Buffer; createdAt: number }>();
+const voiceInFlight = new Map<string, Promise<Buffer>>();
+
+function cleanVoiceInput(val: unknown, maxLen: number): string {
+  return typeof val === 'string' ? val.replace(/\s+/g, ' ').trim().slice(0, maxLen) : '';
+}
+
+function buildWelcomeSpeechScript(params: {
+  brandName?: string;
+  ownerName?: string;
+  tagline?: string;
+  aboutText?: string;
+  customScript?: string;
+}): string {
+  const custom = cleanVoiceInput(params.customScript, 1000);
+  if (custom) return custom;
+
+  const rawBrand = cleanVoiceInput(params.brandName, 80) || 'DMS Solution';
+  const spokenBrand = rawBrand.toLowerCase() === 'dms solution' ? 'ডিএমএস সলিউশন' : rawBrand;
+  const owner = cleanVoiceInput(params.ownerName, 100) || 'দিল মোহাম্মদ সোহেল';
+
+  return `আসসালামু আলাইকুম ও স্বাগতম ${spokenBrand}-এ! আমাদের ডিজিটাল প্ল্যাটফর্মে আপনাকে আন্তরিক শুভেচ্ছা। এখানে আধুনিক ওয়েব ডেভেলপমেন্ট, মোবাইল অ্যাপ, সফটওয়্যার ও ডিজিটাল সলিউশন তৈরি করা হয় এবং সারা বাংলাদেশের বিভিন্ন প্রতিষ্ঠানের সাথে আমরা সুনামের সাথে কাজ করছি। এই ওয়েবসাইট ও প্রতিষ্ঠানের কর্ণধার হলেন ${owner}। আমাদের সার্ভিস ও প্রজেক্টগুলো ঘুরে দেখুন এবং আপনার নতুন প্রজেক্ট শুরু করতে আমাদের সাথে যোগাযোগ করুন। ধন্যবাদ!`;
+}
+
+async function generateGeminiWelcomeWav(scriptText: string, voiceName: string): Promise<Buffer> {
+  const cacheKey = crypto.createHash('sha256').update(`${voiceName}::${scriptText}`).digest('hex');
+  const cached = voiceAudioCache.get(cacheKey);
+  if (cached) {
+    return cached.wav;
+  }
+
+  const pending = voiceInFlight.get(cacheKey);
+  if (pending) {
+    return pending;
+  }
+
+  const task = (async () => {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await ttsAi.models.generateContent({
+          model: 'gemini-3.8-flash-lite-tts',
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: scriptText,
+                  speechMetadata: {
+                    style: 'Warm, welcoming, articulate Bengali presenter speaking clearly and naturally',
+                  },
+                },
+              ],
+            },
+          ],
+          config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName },
+              },
+            },
+          },
+        });
+
+        const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+        if (!base64Audio) {
+          throw new Error('Gemini TTS returned an empty audio payload.');
+        }
+
+        const wavBuffer = Buffer.from(base64Audio, 'base64');
+        if (voiceAudioCache.size >= 25) {
+          const oldestKey = voiceAudioCache.keys().next().value;
+          if (oldestKey) voiceAudioCache.delete(oldestKey);
+        }
+        voiceAudioCache.set(cacheKey, { wav: wavBuffer, createdAt: Date.now() });
+        return wavBuffer;
+      } catch (err) {
+        lastError = err;
+        if (attempt === 0) {
+          await new Promise((r) => setTimeout(r, 600));
+        }
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error('Failed to generate AI welcome speech.');
+  })();
+
+  voiceInFlight.set(cacheKey, task);
+  try {
+    return await task;
+  } finally {
+    voiceInFlight.delete(cacheKey);
+  }
+}
 
 const uploadsDir = path.resolve(__dirname, 'uploads');
 if (!fs.existsSync(uploadsDir)) {
@@ -204,6 +321,75 @@ async function startServer() {
       return;
     }
     res.status(404).json({ error: 'Firebase configuration not found.' });
+  });
+
+  // Server-side AI Welcome Speech (Gemini TTS)
+  app.post('/api/voice/welcome', async (req: Request, res: Response) => {
+    if (!process.env.GEMINI_API_KEY) {
+      res.status(503).json({ error: 'Gemini API key is not configured on the server.' });
+      return;
+    }
+
+    try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const requestedVoice = cleanVoiceInput(body.voiceName, 30);
+      const voiceName = ALLOWED_TTS_VOICES.has(requestedVoice) ? requestedVoice : 'Kore';
+      const scriptText = buildWelcomeSpeechScript({
+        brandName: body.brandName,
+        ownerName: body.ownerName,
+        tagline: body.tagline,
+        aboutText: body.aboutText,
+        customScript: body.customScript,
+      });
+
+      const wavBuffer = await generateGeminiWelcomeWav(scriptText, voiceName);
+      res.setHeader('Content-Type', 'audio/wav');
+      res.setHeader('Content-Length', String(wavBuffer.length));
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.status(200).send(wavBuffer);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to generate AI welcome audio.';
+      console.error('Gemini TTS error:', message);
+      res.status(502).json({ error: message });
+    }
+  });
+
+  // Admin-only AI script writer for custom welcome speech
+  app.post('/api/voice/draft-script', requireAdminAuth, async (req: AuthenticatedRequest, res: Response) => {
+    if (!process.env.GEMINI_API_KEY) {
+      res.status(503).json({ error: 'Gemini API key is not configured on the server.' });
+      return;
+    }
+
+    try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const brandName = cleanVoiceInput(body.brandName, 80) || 'DMS Solution';
+      const ownerName = cleanVoiceInput(body.ownerName, 100) || 'দিল মোহাম্মদ সোহেল';
+      const tagline = cleanVoiceInput(body.tagline, 180) || 'Turning Ideas Into Digital Solutions';
+      const aboutText = cleanVoiceInput(body.aboutText, 500);
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: `Write a natural, warm Bengali welcome speech (about 3-4 crisp sentences, ~50-65 words total, plain text without markdown or emojis) for visitors entering the "${brandName}" website. Mention that the website offers web, app, and digital engineering solutions across Bangladesh, mention the tagline "${tagline}", and clearly introduce the website owner "${ownerName}". ${aboutText ? `Additional context: ${aboutText}` : ''}`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          systemInstruction:
+            'You are a warm, articulate Bengali voice-over scriptwriter. Output ONLY natural spoken Bengali text suitable for text-to-speech, with no stage directions, quotes, bullet points, or markdown.',
+        },
+      });
+
+      const script = (response.text || '').trim();
+      if (!script) {
+        res.status(502).json({ error: 'Empty script returned by AI model.' });
+        return;
+      }
+
+      res.json({ script });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to generate AI welcome script.';
+      console.error('Gemini script generation error:', message);
+      res.status(502).json({ error: message });
+    }
   });
 
   if (process.env.NODE_ENV !== 'production') {
