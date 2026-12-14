@@ -5047,6 +5047,9 @@
       function detachFirstGestureListener() {
         if (!voiceEngine.gestureHookAttached) return;
         voiceEngine.gestureHookAttached = false;
+        window.removeEventListener('pointerdown', handleFirstPageGesture, true);
+        window.removeEventListener('mousedown', handleFirstPageGesture, true);
+        window.removeEventListener('touchstart', handleFirstPageGesture, true);
         window.removeEventListener('click', handleFirstPageGesture, true);
         window.removeEventListener('touchend', handleFirstPageGesture, true);
         window.removeEventListener('pointerup', handleFirstPageGesture, true);
@@ -5096,6 +5099,8 @@
             audio.currentTime = 0;
           } catch {}
         }
+        audio.muted = false;
+        audio.volume = 1.0;
         const p = audio.play();
         if (p && typeof p.then === 'function') {
           audioPlayPending = true;
@@ -5167,10 +5172,53 @@
       function attachFirstGestureListener() {
         if (voiceEngine.gestureHookAttached || voiceEngine.userDismissed) return;
         voiceEngine.gestureHookAttached = true;
+        window.addEventListener('pointerdown', handleFirstPageGesture, true);
+        window.addEventListener('mousedown', handleFirstPageGesture, true);
+        window.addEventListener('touchstart', handleFirstPageGesture, true);
         window.addEventListener('click', handleFirstPageGesture, true);
         window.addEventListener('touchend', handleFirstPageGesture, true);
         window.addEventListener('pointerup', handleFirstPageGesture, true);
         window.addEventListener('keydown', handleFirstPageGesture, true);
+      }
+
+      async function attemptAutoPlayWithFallback(audio) {
+        if (!audio || state.route !== 'public' || voiceEngine.userDismissed) return false;
+        try {
+          audio.muted = false;
+          audio.volume = 1.0;
+          await audio.play();
+          detachFirstGestureListener();
+          voiceEngine.mode = 'audio';
+          voiceEngine.status = 'playing';
+          renderVoiceDock();
+          return true;
+        } catch {
+          // Try muted pre-roll -> unmute for browsers/WebViews that permit unmuting active muted media
+          try {
+            audio.muted = true;
+            await audio.play();
+            audio.muted = false;
+            await new Promise((r) => setTimeout(r, 90));
+            if (!audio.paused && !audio.muted) {
+              detachFirstGestureListener();
+              voiceEngine.mode = 'audio';
+              voiceEngine.status = 'playing';
+              renderVoiceDock();
+              return true;
+            }
+          } catch {
+            // Browser strictly requires a direct user interaction before unmuted sound
+          }
+          try {
+            audio.pause();
+            audio.currentTime = 0;
+            audio.muted = false;
+          } catch {}
+          voiceEngine.status = 'blocked';
+          attachFirstGestureListener();
+          renderVoiceDock();
+          return false;
+        }
       }
 
       let lastVoiceDockSignature = '';
@@ -5429,17 +5477,7 @@
           attachFirstGestureListener();
           voiceEngine.status = 'loading';
           renderVoiceDock();
-
-          try {
-            await instantAudio.play();
-            detachFirstGestureListener();
-            voiceEngine.status = 'playing';
-            renderVoiceDock();
-          } catch {
-            voiceEngine.status = 'blocked';
-            attachFirstGestureListener();
-            renderVoiceDock();
-          }
+          await attemptAutoPlayWithFallback(instantAudio);
           return;
         }
 
@@ -5469,16 +5507,7 @@
             return;
           }
 
-          try {
-            await audio.play();
-            detachFirstGestureListener();
-            voiceEngine.status = 'playing';
-            renderVoiceDock();
-          } catch {
-            voiceEngine.status = 'blocked';
-            attachFirstGestureListener();
-            renderVoiceDock();
-          }
+          await attemptAutoPlayWithFallback(audio);
         } catch {
           if (pickFemaleBengaliVoice()) {
             voiceEngine.mode = 'speech';
@@ -6625,6 +6654,22 @@
           desktopCta.style.display = window.innerWidth >= 768 ? 'inline-flex' : 'none';
         });
       });
+
+      const retryBlockedAutoplay = () => {
+        if (
+          document.visibilityState === 'visible' &&
+          state.route === 'public' &&
+          !voiceEngine.userDismissed &&
+          !voiceEngine.collapsed &&
+          voiceEngine.status === 'blocked' &&
+          voiceEngine.audioEl
+        ) {
+          attemptAutoPlayWithFallback(voiceEngine.audioEl);
+        }
+      };
+      window.addEventListener('focus', retryBlockedAutoplay);
+      window.addEventListener('pageshow', retryBlockedAutoplay);
+      document.addEventListener('visibilitychange', retryBlockedAutoplay);
 
       hydratePublicFromLocalCache();
       lastPublicRenderSignature = computePublicSignature();
