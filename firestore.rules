@@ -1,0 +1,416 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'sohel901190@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidMapList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is map);
+    }
+
+    function isValidProfileDoc(data) {
+      return data.keys().hasAll(['fullName', 'professionalName', 'profilePictureUrl', 'coverImageUrl', 'professionalTitle', 'shortTagline', 'aboutMe', 'detailedBiography', 'location', 'country', 'email', 'phone', 'whatsapp', 'yearsOfExperience', 'availability', 'mainProfession', 'introduction', 'mission', 'vision', 'education', 'certifications', 'workingProcess', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['fullName', 'professionalName', 'profilePictureUrl', 'coverImageUrl', 'professionalTitle', 'shortTagline', 'aboutMe', 'detailedBiography', 'location', 'country', 'email', 'phone', 'whatsapp', 'yearsOfExperience', 'availability', 'mainProfession', 'introduction', 'mission', 'vision', 'education', 'certifications', 'workingProcess', 'updatedBy', 'updatedAt'])
+        && isBoundedString(data.fullName, 0, 120)
+        && isBoundedString(data.professionalName, 0, 120)
+        && isBoundedString(data.profilePictureUrl, 0, 1000)
+        && isBoundedString(data.coverImageUrl, 0, 1000)
+        && isBoundedString(data.professionalTitle, 0, 160)
+        && isBoundedString(data.shortTagline, 0, 240)
+        && isBoundedString(data.aboutMe, 0, 3000)
+        && isBoundedString(data.detailedBiography, 0, 10000)
+        && isBoundedString(data.location, 0, 160)
+        && isBoundedString(data.country, 0, 120)
+        && isBoundedString(data.email, 0, 160)
+        && isBoundedString(data.phone, 0, 60)
+        && isBoundedString(data.whatsapp, 0, 60)
+        && isBoundedString(data.yearsOfExperience, 0, 40)
+        && isBoundedString(data.availability, 0, 120)
+        && isBoundedString(data.mainProfession, 0, 160)
+        && isBoundedString(data.introduction, 0, 4000)
+        && isBoundedString(data.mission, 0, 2500)
+        && isBoundedString(data.vision, 0, 2500)
+        && isValidMapList(data.education, 25)
+        && isValidMapList(data.certifications, 25)
+        && isValidMapList(data.workingProcess, 12)
+        && isBoundedString(data.updatedBy, 1, 128)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSocialLinksDoc(data) {
+      return data.keys().hasAll(['facebookProfile', 'facebookPage', 'youtubeChannel', 'youtubeVideo', 'whatsappChat', 'instagram', 'linkedin', 'github', 'tiktok', 'telegram', 'twitterX', 'personalWebsite', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['facebookProfile', 'facebookPage', 'youtubeChannel', 'youtubeVideo', 'whatsappChat', 'instagram', 'linkedin', 'github', 'tiktok', 'telegram', 'twitterX', 'personalWebsite', 'updatedBy', 'updatedAt'])
+        && isBoundedString(data.facebookProfile, 0, 1000)
+        && isBoundedString(data.facebookPage, 0, 1000)
+        && isBoundedString(data.youtubeChannel, 0, 1000)
+        && isBoundedString(data.youtubeVideo, 0, 1000)
+        && isBoundedString(data.whatsappChat, 0, 1000)
+        && isBoundedString(data.instagram, 0, 1000)
+        && isBoundedString(data.linkedin, 0, 1000)
+        && isBoundedString(data.github, 0, 1000)
+        && isBoundedString(data.tiktok, 0, 1000)
+        && isBoundedString(data.telegram, 0, 1000)
+        && isBoundedString(data.twitterX, 0, 1000)
+        && isBoundedString(data.personalWebsite, 0, 1000)
+        && isBoundedString(data.updatedBy, 1, 128)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSettingsDoc(data) {
+      return data.keys().hasAll(['logoUrl', 'faviconUrl', 'siteTitle', 'siteDescription', 'primaryColor', 'accentColor', 'backgroundStyle', 'animationsEnabled', 'customCursorEnabled', 'fontSelection', 'footerCopyright', 'sections', 'seo', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['logoUrl', 'faviconUrl', 'siteTitle', 'siteDescription', 'primaryColor', 'accentColor', 'backgroundStyle', 'animationsEnabled', 'customCursorEnabled', 'fontSelection', 'footerCopyright', 'sections', 'seo', 'updatedBy', 'updatedAt'])
+        && isBoundedString(data.logoUrl, 0, 1000)
+        && isBoundedString(data.faviconUrl, 0, 1000)
+        && isBoundedString(data.siteTitle, 1, 120)
+        && isBoundedString(data.siteDescription, 0, 400)
+        && isBoundedString(data.primaryColor, 0, 30)
+        && isBoundedString(data.accentColor, 0, 30)
+        && isBoundedString(data.backgroundStyle, 0, 40)
+        && data.animationsEnabled is bool
+        && data.customCursorEnabled is bool
+        && isBoundedString(data.fontSelection, 0, 40)
+        && isBoundedString(data.footerCopyright, 0, 240)
+        && data.sections is map
+        && data.seo is map
+        && data.seo.keys().hasOnly(['metaTitle', 'metaDescription', 'keywords', 'ogImageUrl', 'canonicalUrl', 'twitterHandle'])
+        && isBoundedString(data.updatedBy, 1, 128)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    function isValidContactInfoDoc(data) {
+      return data.keys().hasAll(['contactEmail', 'businessPhone', 'whatsappContact', 'businessAddress', 'recipientEmail', 'preferredMethod', 'businessHours', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['contactEmail', 'businessPhone', 'whatsappContact', 'businessAddress', 'recipientEmail', 'preferredMethod', 'businessHours', 'updatedBy', 'updatedAt'])
+        && isBoundedString(data.contactEmail, 0, 160)
+        && isBoundedString(data.businessPhone, 0, 60)
+        && isBoundedString(data.whatsappContact, 0, 60)
+        && isBoundedString(data.businessAddress, 0, 300)
+        && isBoundedString(data.recipientEmail, 0, 160)
+        && isBoundedString(data.preferredMethod, 0, 80)
+        && isBoundedString(data.businessHours, 0, 160)
+        && isBoundedString(data.updatedBy, 1, 128)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll(['name', 'category', 'level', 'description', 'icon', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'category', 'level', 'description', 'icon', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.name, 1, 100)
+        && isBoundedString(data.category, 1, 80)
+        && data.level is number && data.level >= 0 && data.level <= 100
+        && isBoundedString(data.description, 0, 500)
+        && isBoundedString(data.icon, 0, 80)
+        && data.order is number
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['name', 'mediaType', 'icon', 'imageUrl', 'description', 'details', 'startingPrice', 'status', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'mediaType', 'icon', 'imageUrl', 'description', 'details', 'startingPrice', 'status', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.name, 1, 140)
+        && data.mediaType in ['icon', 'image']
+        && isBoundedString(data.icon, 0, 80)
+        && isBoundedString(data.imageUrl, 0, 1000)
+        && isBoundedString(data.description, 0, 1000)
+        && isBoundedString(data.details, 0, 4000)
+        && isBoundedString(data.startingPrice, 0, 80)
+        && data.status in ['Active', 'Available', 'Limited', 'Paused']
+        && data.order is number
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['name', 'category', 'thumbnailUrl', 'screenshots', 'shortDescription', 'detailedDescription', 'technologies', 'liveUrl', 'sourceUrl', 'startDate', 'completionDate', 'clientName', 'status', 'featured', 'isPublished', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'category', 'thumbnailUrl', 'screenshots', 'shortDescription', 'detailedDescription', 'technologies', 'liveUrl', 'sourceUrl', 'startDate', 'completionDate', 'clientName', 'status', 'featured', 'isPublished', 'order', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.name, 1, 160)
+        && isBoundedString(data.category, 1, 80)
+        && isBoundedString(data.thumbnailUrl, 0, 1000)
+        && isValidStringList(data.screenshots, 12)
+        && isBoundedString(data.shortDescription, 0, 600)
+        && isBoundedString(data.detailedDescription, 0, 12000)
+        && isValidStringList(data.technologies, 25)
+        && isBoundedString(data.liveUrl, 0, 1000)
+        && isBoundedString(data.sourceUrl, 0, 1000)
+        && isBoundedString(data.startDate, 0, 40)
+        && isBoundedString(data.completionDate, 0, 40)
+        && isBoundedString(data.clientName, 0, 140)
+        && data.status in ['Completed', 'In Progress', 'Under Development', 'Coming Soon']
+        && data.featured is bool
+        && data.isPublished is bool
+        && data.order is number
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll(['role', 'company', 'period', 'location', 'description', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['role', 'company', 'period', 'location', 'description', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.role, 1, 140)
+        && isBoundedString(data.company, 0, 140)
+        && isBoundedString(data.period, 0, 80)
+        && isBoundedString(data.location, 0, 140)
+        && isBoundedString(data.description, 0, 2000)
+        && data.order is number
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll(['title', 'metric', 'year', 'description', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'metric', 'year', 'description', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.title, 1, 160)
+        && isBoundedString(data.metric, 0, 80)
+        && isBoundedString(data.year, 0, 40)
+        && isBoundedString(data.description, 0, 1500)
+        && data.order is number
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['authorName', 'role', 'organization', 'quote', 'outcome', 'avatarUrl', 'isPublished', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['authorName', 'role', 'organization', 'quote', 'outcome', 'avatarUrl', 'isPublished', 'createdAt', 'updatedAt'])
+        && isBoundedString(data.authorName, 1, 120)
+        && isBoundedString(data.role, 0, 120)
+        && isBoundedString(data.organization, 0, 140)
+        && isBoundedString(data.quote, 1, 1500)
+        && isBoundedString(data.outcome, 0, 300)
+        && isBoundedString(data.avatarUrl, 0, 1000)
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['senderName', 'senderEmail', 'senderPhone', 'subject', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['senderName', 'senderEmail', 'senderPhone', 'subject', 'message', 'status', 'createdAt'])
+        && isBoundedString(data.senderName, 1, 120)
+        && isBoundedString(data.senderEmail, 3, 160)
+        && isBoundedString(data.senderPhone, 0, 60)
+        && isBoundedString(data.subject, 1, 200)
+        && isBoundedString(data.message, 1, 5000)
+        && data.status in ['unread', 'read', 'archived']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMediaItem(data) {
+      return data.keys().hasAll(['filename', 'originalName', 'url', 'storagePath', 'mimeType', 'size', 'folder', 'uploadedBy', 'createdAt'])
+        && data.keys().hasOnly(['filename', 'originalName', 'url', 'storagePath', 'mimeType', 'size', 'folder', 'uploadedBy', 'createdAt'])
+        && isBoundedString(data.filename, 1, 255)
+        && isBoundedString(data.originalName, 1, 255)
+        && isBoundedString(data.url, 1, 1000)
+        && isBoundedString(data.storagePath, 0, 400)
+        && isBoundedString(data.mimeType, 1, 100)
+        && data.size is number && data.size >= 0 && data.size <= 15728640
+        && data.folder in ['profile', 'cover', 'logo', 'projects', 'services', 'gallery', 'certificates']
+        && isBoundedString(data.uploadedBy, 1, 128)
+        && data.uploadedBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && isBoundedString(data.email, 3, 160)
+        && data.role == 'admin'
+        && data.createdAt == request.time;
+    }
+
+    // Connection health check path
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Profile (published vs draft)
+    match /profile/{docId} {
+      allow get: if isValidId(docId) && (docId == 'published' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(docId) && docId in ['published', 'draft'] && isAdmin() && isValidProfileDoc(incoming());
+      allow update: if isValidId(docId) && docId in ['published', 'draft'] && isAdmin() && isValidProfileDoc(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'professionalName', 'profilePictureUrl', 'coverImageUrl', 'professionalTitle', 'shortTagline', 'aboutMe', 'detailedBiography', 'location', 'country', 'email', 'phone', 'whatsapp', 'yearsOfExperience', 'availability', 'mainProfession', 'introduction', 'mission', 'vision', 'education', 'certifications', 'workingProcess', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Social Links (published vs draft)
+    match /socialLinks/{docId} {
+      allow get: if isValidId(docId) && (docId == 'published' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(docId) && docId in ['published', 'draft'] && isAdmin() && isValidSocialLinksDoc(incoming());
+      allow update: if isValidId(docId) && docId in ['published', 'draft'] && isAdmin() && isValidSocialLinksDoc(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['facebookProfile', 'facebookPage', 'youtubeChannel', 'youtubeVideo', 'whatsappChat', 'instagram', 'linkedin', 'github', 'tiktok', 'telegram', 'twitterX', 'personalWebsite', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Settings & Appearance & SEO (published vs draft)
+    match /settings/{docId} {
+      allow get: if isValidId(docId) && (docId == 'published' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(docId) && docId in ['published', 'draft'] && isAdmin() && isValidSettingsDoc(incoming());
+      allow update: if isValidId(docId) && docId in ['published', 'draft'] && isAdmin() && isValidSettingsDoc(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['logoUrl', 'faviconUrl', 'siteTitle', 'siteDescription', 'primaryColor', 'accentColor', 'backgroundStyle', 'animationsEnabled', 'customCursorEnabled', 'fontSelection', 'footerCopyright', 'sections', 'seo', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Contact Information (published strips private recipientEmail, draft retains it)
+    match /contactInformation/{docId} {
+      allow get: if isValidId(docId) && (docId == 'published' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(docId) && docId in ['published', 'draft'] && isAdmin() && isValidContactInfoDoc(incoming())
+        && (docId != 'published' || incoming().recipientEmail == '');
+      allow update: if isValidId(docId) && docId in ['published', 'draft'] && isAdmin() && isValidContactInfoDoc(incoming())
+        && (docId != 'published' || incoming().recipientEmail == '')
+        && incoming().diff(existing()).affectedKeys().hasOnly(['contactEmail', 'businessPhone', 'whatsappContact', 'businessAddress', 'recipientEmail', 'preferredMethod', 'businessHours', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Skills
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isValidId(skillId) && isAdmin() && isValidSkill(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(skillId) && isAdmin() && isValidSkill(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'level', 'description', 'icon', 'order', 'isPublished', 'updatedAt']);
+      allow delete: if isValidId(skillId) && isAdmin();
+    }
+
+    // Services
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isValidId(serviceId) && isAdmin() && isValidService(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(serviceId) && isAdmin() && isValidService(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'mediaType', 'icon', 'imageUrl', 'description', 'details', 'startingPrice', 'status', 'order', 'isPublished', 'updatedAt']);
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Projects
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isValidId(projectId) && isAdmin() && isValidProject(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(projectId) && isAdmin() && isValidProject(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'thumbnailUrl', 'screenshots', 'shortDescription', 'detailedDescription', 'technologies', 'liveUrl', 'sourceUrl', 'startDate', 'completionDate', 'clientName', 'status', 'featured', 'isPublished', 'order', 'updatedAt']);
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Experiences
+    match /experiences/{expId} {
+      allow get: if isValidId(expId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isValidId(expId) && isAdmin() && isValidExperience(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(expId) && isAdmin() && isValidExperience(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'company', 'period', 'location', 'description', 'order', 'isPublished', 'updatedAt']);
+      allow delete: if isValidId(expId) && isAdmin();
+    }
+
+    // Achievements
+    match /achievements/{achId} {
+      allow get: if isValidId(achId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isValidId(achId) && isAdmin() && isValidAchievement(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(achId) && isAdmin() && isValidAchievement(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'metric', 'year', 'description', 'order', 'isPublished', 'updatedAt']);
+      allow delete: if isValidId(achId) && isAdmin();
+    }
+
+    // Testimonials
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isValidId(testimonialId) && isAdmin() && isValidTestimonial(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(testimonialId) && isAdmin() && isValidTestimonial(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'role', 'organization', 'quote', 'outcome', 'avatarUrl', 'isPublished', 'updatedAt']);
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    // Visitor Contact Messages (PII Isolated - Admin read/manage only, public create only)
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) && isValidMessage(incoming())
+        && incoming().status == 'unread'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(messageId) && isAdmin() && isValidMessage(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().senderName == existing().senderName
+        && incoming().senderEmail == existing().senderEmail
+        && incoming().senderPhone == existing().senderPhone
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // Media Library Index
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(mediaId) && isAdmin() && isValidMediaItem(incoming());
+      allow update: if false;
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    // Admin Registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) && isAdmin() && isValidAdminUser(incoming());
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid;
+    }
+  }
+}

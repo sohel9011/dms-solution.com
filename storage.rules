@@ -1,0 +1,33 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'sohel901190@gmail.com';
+    }
+
+    function isValidFolder(folder) {
+      return folder in ['profile', 'cover', 'logo', 'projects', 'services', 'gallery', 'certificates'];
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|jpg|webp|gif|svg\\+xml|x-icon|vnd\\.microsoft\\.icon)');
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Public read & admin-only upload/delete for portfolio media folders
+    match /{folder}/{fileName} {
+      allow read: if isValidFolder(folder);
+      allow write: if isValidFolder(folder) && isVerifiedAdmin() && (request.resource == null || isValidImageUpload());
+      allow delete: if isValidFolder(folder) && isVerifiedAdmin();
+    }
+  }
+}

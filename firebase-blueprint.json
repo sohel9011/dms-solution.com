@@ -1,0 +1,308 @@
+{
+  "entities": {
+    "ProfileDoc": {
+      "title": "ProfileDoc",
+      "description": "Personal info, photos, biography, mission, vision, education, certifications, and working process.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 120 },
+        "professionalName": { "type": "string", "maxLength": 120 },
+        "profilePictureUrl": { "type": "string", "maxLength": 1000 },
+        "coverImageUrl": { "type": "string", "maxLength": 1000 },
+        "professionalTitle": { "type": "string", "maxLength": 160 },
+        "shortTagline": { "type": "string", "maxLength": 240 },
+        "aboutMe": { "type": "string", "maxLength": 3000 },
+        "detailedBiography": { "type": "string", "maxLength": 10000 },
+        "location": { "type": "string", "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "whatsapp": { "type": "string", "maxLength": 60 },
+        "yearsOfExperience": { "type": "string", "maxLength": 40 },
+        "availability": { "type": "string", "maxLength": 120 },
+        "mainProfession": { "type": "string", "maxLength": 160 },
+        "introduction": { "type": "string", "maxLength": 4000 },
+        "mission": { "type": "string", "maxLength": 2500 },
+        "vision": { "type": "string", "maxLength": 2500 },
+        "education": { "type": "array" },
+        "certifications": { "type": "array" },
+        "workingProcess": { "type": "array" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "professionalName", "updatedBy", "updatedAt"]
+    },
+    "SocialLinksDoc": {
+      "title": "SocialLinksDoc",
+      "description": "Social media profile URLs for DMS Solution.",
+      "type": "object",
+      "properties": {
+        "facebookProfile": { "type": "string", "maxLength": 1000 },
+        "facebookPage": { "type": "string", "maxLength": 1000 },
+        "youtubeChannel": { "type": "string", "maxLength": 1000 },
+        "youtubeVideo": { "type": "string", "maxLength": 1000 },
+        "whatsappChat": { "type": "string", "maxLength": 1000 },
+        "instagram": { "type": "string", "maxLength": 1000 },
+        "linkedin": { "type": "string", "maxLength": 1000 },
+        "github": { "type": "string", "maxLength": 1000 },
+        "tiktok": { "type": "string", "maxLength": 1000 },
+        "telegram": { "type": "string", "maxLength": 1000 },
+        "twitterX": { "type": "string", "maxLength": 1000 },
+        "personalWebsite": { "type": "string", "maxLength": 1000 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedBy", "updatedAt"]
+    },
+    "SettingsDoc": {
+      "title": "SettingsDoc",
+      "description": "Website branding, theme colors, logo, favicon, sections visibility, and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "faviconUrl": { "type": "string", "maxLength": 1000 },
+        "siteTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "siteDescription": { "type": "string", "maxLength": 400 },
+        "primaryColor": { "type": "string", "maxLength": 30 },
+        "accentColor": { "type": "string", "maxLength": 30 },
+        "backgroundStyle": { "type": "string", "maxLength": 40 },
+        "animationsEnabled": { "type": "boolean" },
+        "customCursorEnabled": { "type": "boolean" },
+        "fontSelection": { "type": "string", "maxLength": 40 },
+        "footerCopyright": { "type": "string", "maxLength": 240 },
+        "sections": { "type": "object" },
+        "seo": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteTitle", "sections", "seo", "updatedBy", "updatedAt"]
+    },
+    "ContactInfoDoc": {
+      "title": "ContactInfoDoc",
+      "description": "Public contact channels and private recipient settings.",
+      "type": "object",
+      "properties": {
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "businessPhone": { "type": "string", "maxLength": 60 },
+        "whatsappContact": { "type": "string", "maxLength": 60 },
+        "businessAddress": { "type": "string", "maxLength": 300 },
+        "recipientEmail": { "type": "string", "maxLength": 160 },
+        "preferredMethod": { "type": "string", "maxLength": 80 },
+        "businessHours": { "type": "string", "maxLength": 160 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedBy", "updatedAt"]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Editable technical or creative skill displayed on the portfolio.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "level": { "type": "number" },
+        "description": { "type": "string", "maxLength": 500 },
+        "icon": { "type": "string", "maxLength": 80 },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "level", "description", "icon", "order", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Service offering managed through the admin dashboard.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "mediaType": { "type": "string", "enum": ["icon", "image"] },
+        "icon": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "details": { "type": "string", "maxLength": 4000 },
+        "startingPrice": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Active", "Available", "Limited", "Paused"] },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "mediaType", "icon", "imageUrl", "description", "details", "startingPrice", "status", "order", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project with screenshots, technologies, links, and publication status.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "screenshots": { "type": "array" },
+        "shortDescription": { "type": "string", "maxLength": 600 },
+        "detailedDescription": { "type": "string", "maxLength": 12000 },
+        "technologies": { "type": "array" },
+        "liveUrl": { "type": "string", "maxLength": 1000 },
+        "sourceUrl": { "type": "string", "maxLength": 1000 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "completionDate": { "type": "string", "maxLength": 40 },
+        "clientName": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["Completed", "In Progress", "Under Development", "Coming Soon"] },
+        "featured": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "thumbnailUrl", "screenshots", "shortDescription", "detailedDescription", "technologies", "liveUrl", "sourceUrl", "startDate", "completionDate", "clientName", "status", "featured", "isPublished", "order", "createdAt", "updatedAt"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Work experience timeline record.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "company": { "type": "string", "maxLength": 140 },
+        "period": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "company", "period", "location", "description", "order", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Professional achievement or milestone record.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "metric": { "type": "string", "maxLength": 80 },
+        "year": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "metric", "year", "description", "order", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Verified client testimonial added by the admin.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 },
+        "organization": { "type": "string", "maxLength": 140 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "outcome": { "type": "string", "maxLength": 300 },
+        "avatarUrl": { "type": "string", "maxLength": 1000 },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "role", "organization", "quote", "outcome", "avatarUrl", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Contact form submission sent by a website visitor.",
+      "type": "object",
+      "properties": {
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "senderEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "senderPhone": { "type": "string", "maxLength": 60 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "status": { "type": "string", "enum": ["unread", "read", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderName", "senderEmail", "senderPhone", "subject", "message", "status", "createdAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Metadata for uploaded media assets stored in Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "filename": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "originalName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "size": { "type": "number" },
+        "folder": { "type": "string", "enum": ["profile", "cover", "logo", "projects", "services", "gallery", "certificates"] },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["filename", "originalName", "url", "storagePath", "mimeType", "size", "folder", "uploadedBy", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator identity record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profile/{docId}": {
+      "schema": { "$ref": "#/entities/ProfileDoc" },
+      "description": "Published and draft personal profile & introduction documents."
+    },
+    "/socialLinks/{docId}": {
+      "schema": { "$ref": "#/entities/SocialLinksDoc" },
+      "description": "Published and draft social links documents."
+    },
+    "/settings/{docId}": {
+      "schema": { "$ref": "#/entities/SettingsDoc" },
+      "description": "Published and draft website customization, branding, and SEO settings."
+    },
+    "/contactInformation/{docId}": {
+      "schema": { "$ref": "#/entities/ContactInfoDoc" },
+      "description": "Published and draft contact details documents."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Portfolio skills managed in the admin dashboard."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Services offered by DMS Solution."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects with screenshots, links, and status."
+    },
+    "/experiences/{experienceId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Work experience records."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/Achievement" },
+      "description": "Professional achievements and milestones."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Real client testimonials added by the admin."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Visitor contact form inquiries."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Media library asset index pointing to Firebase Storage files."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UIDs."
+    }
+  }
+}

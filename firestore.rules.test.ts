@@ -1,0 +1,90 @@
+// Security Rules Adversarial Verification Suite (Dirty Dozen)
+// Covers all 12 adversarial payloads against DMS Solution Firestore Rules.
+
+export const DIRTY_DOZEN_CASES = [
+  {
+    name: '1. Unauthenticated Draft Read',
+    operation: 'get',
+    path: '/profile/draft',
+    auth: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Email Spoofing Admin Bypass (email_verified=false)',
+    operation: 'create',
+    path: '/settings/published',
+    auth: { uid: 'spoof1', token: { email: 'sohel901190@gmail.com', email_verified: false } },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Public List of Unpublished Projects',
+    operation: 'list',
+    path: '/projects',
+    auth: null,
+    queryFilter: 'none',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Shadow Field Injection on Contact Message',
+    operation: 'create',
+    path: '/messages/msg1',
+    payload: { senderName: 'Eve', senderEmail: 'eve@test.com', senderPhone: '', subject: 'Hi', message: 'Test', status: 'unread', isAdminReply: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Pre-Marked Read Status on Contact Message',
+    operation: 'create',
+    path: '/messages/msg2',
+    payload: { senderName: 'Eve', senderEmail: 'eve@test.com', senderPhone: '', subject: 'Hi', message: 'Test', status: 'read' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Client-Spoofed Timestamp on Message',
+    operation: 'create',
+    path: '/messages/msg3',
+    payload: { senderName: 'Eve', senderEmail: 'eve@test.com', senderPhone: '', subject: 'Hi', message: 'Test', status: 'unread', createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. PII Scraping of Visitor Messages',
+    operation: 'list',
+    path: '/messages',
+    auth: { uid: 'visitor1', token: { email: 'visitor@test.com', email_verified: true } },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. ID Poisoning on Project Creation',
+    operation: 'create',
+    path: '/projects/' + 'a'.repeat(200),
+    auth: { uid: 'admin1', token: { email: 'sohel901190@gmail.com', email_verified: true } },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Array Overflow on Project Technologies',
+    operation: 'create',
+    path: '/projects/p1',
+    technologiesCount: 50,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Non-Admin Privilege Escalation',
+    operation: 'create',
+    path: '/admins/attacker',
+    auth: { uid: 'attacker', token: { email: 'attacker@test.com', email_verified: true } },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Oversized String DoS on Skill Description',
+    operation: 'create',
+    path: '/skills/s1',
+    descriptionLength: 5000,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Immutable createdAt Tampering on Update',
+    operation: 'update',
+    path: '/experiences/e1',
+    mutatedFields: ['createdAt'],
+    expected: 'PERMISSION_DENIED',
+  },
+];
