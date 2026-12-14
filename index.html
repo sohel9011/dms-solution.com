@@ -1122,6 +1122,67 @@
       }
       .hidden { display: none !important; }
 
+      /* Floating AI Welcome Voice Assistant Dock */
+      #voice-dock-root {
+        position: relative;
+        z-index: 115;
+        pointer-events: auto;
+      }
+
+      .ai-voice-dock {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 115;
+        width: auto;
+        max-width: 365px;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(5, 150, 105, 0.3);
+        border-radius: 16px;
+        padding: 12px 14px;
+        box-shadow: 0 18px 42px -12px rgba(5, 150, 105, 0.25), 0 4px 16px rgba(15, 23, 42, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        pointer-events: auto;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        animation: voiceDockIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes voiceDockIn {
+        from { opacity: 0; transform: translateY(14px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .ai-voice-btn-main {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: none;
+        background: linear-gradient(135deg, #059669, #10b981);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.45);
+        transition: transform 0.18s ease;
+      }
+
+      .ai-voice-btn-main:hover {
+        transform: scale(1.05);
+      }
+
+      .ai-voice-btn-main.pulse {
+        animation: voicePulse 1.8s ease-in-out infinite;
+      }
+
       /* Mobile Refinements */
       @media (max-width: 640px) {
         .container { padding-left: 16px; padding-right: 16px; }
@@ -1137,56 +1198,6 @@
         .admin-content { padding: 18px 14px 56px; }
         .upload-progress-panel { left: 14px; right: 14px; width: auto; bottom: 14px; }
         .ai-voice-dock { left: 14px; right: 14px; bottom: 14px; max-width: none; }
-      }
-
-      /* Floating AI Welcome Voice Assistant Dock */
-      .ai-voice-dock {
-        position: fixed;
-        right: 20px;
-        bottom: 20px;
-        z-index: 95;
-        width: auto;
-        max-width: 365px;
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(5, 150, 105, 0.28);
-        border-radius: 16px;
-        padding: 12px 14px;
-        box-shadow: 0 18px 42px -12px rgba(5, 150, 105, 0.25), 0 4px 16px rgba(15, 23, 42, 0.08);
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        animation: voiceDockIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-
-      @keyframes voiceDockIn {
-        from { opacity: 0; transform: translateY(14px) scale(0.97); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-      }
-
-      .ai-voice-btn-main {
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
-        border: none;
-        background: linear-gradient(135deg, #059669, #10b981);
-        color: #ffffff;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        flex-shrink: 0;
-        box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.45);
-        transition: transform 0.18s ease;
-      }
-
-      .ai-voice-btn-main:hover {
-        transform: scale(1.05);
-      }
-
-      .ai-voice-btn-main.pulse {
-        animation: voicePulse 1.8s ease-in-out infinite;
       }
 
       @keyframes voicePulse {
@@ -5008,11 +5019,84 @@
       function detachFirstGestureListener() {
         if (!voiceEngine.gestureHookAttached) return;
         voiceEngine.gestureHookAttached = false;
-        window.removeEventListener('pointerdown', handleFirstPageGesture, true);
-        window.removeEventListener('mousedown', handleFirstPageGesture, true);
-        window.removeEventListener('touchstart', handleFirstPageGesture, true);
         window.removeEventListener('click', handleFirstPageGesture, true);
+        window.removeEventListener('touchend', handleFirstPageGesture, true);
+        window.removeEventListener('pointerup', handleFirstPageGesture, true);
         window.removeEventListener('keydown', handleFirstPageGesture, true);
+      }
+
+      function ensurePlayableStaticAudio(vCfg, speedRate = 1.04) {
+        if (!voiceEngine.audioEl || voiceEngine.audioEl.error) {
+          const fallbackSrc = voiceEngine.audioEl?.error ? './assets/audio/dms-welcome-bn.mp3' : '/assets/audio/dms-welcome-bn.mp3';
+          createInstantAudioElement(fallbackSrc, vCfg, true, speedRate);
+        }
+        return voiceEngine.audioEl;
+      }
+
+      let audioPlayPending = false;
+
+      function playAudioSynchronouslyOnGesture(restart = false) {
+        const curCfg = getVoicePayloadConfig();
+        const audio = ensurePlayableStaticAudio(curCfg, 1.04);
+        if (!audio) return;
+        if (!restart && !audio.paused) {
+          detachFirstGestureListener();
+          voiceEngine.mode = 'audio';
+          voiceEngine.status = 'playing';
+          renderVoiceDock();
+          return;
+        }
+        if (audioPlayPending && !restart) return;
+        if (restart || voiceEngine.status === 'ready') {
+          try {
+            audio.currentTime = 0;
+          } catch {}
+        }
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          audioPlayPending = true;
+          p.then(() => {
+            audioPlayPending = false;
+            detachFirstGestureListener();
+            voiceEngine.mode = 'audio';
+            voiceEngine.status = 'playing';
+            renderVoiceDock();
+          }).catch((err) => {
+            audioPlayPending = false;
+            const name = err && typeof err === 'object' && 'name' in err ? String(err.name) : '';
+            if (name === 'NotAllowedError') {
+              voiceEngine.status = 'blocked';
+              attachFirstGestureListener();
+              renderVoiceDock();
+              return;
+            }
+            // Retry alternate audio path or server Bengali TTS without locking into dead speech mode
+            fetchNaturalBengaliAudioBlob(curCfg)
+              .then((blob) => {
+                if (blob) {
+                  if (voiceEngine.objectUrl) URL.revokeObjectURL(voiceEngine.objectUrl);
+                  voiceEngine.objectUrl = URL.createObjectURL(blob);
+                  const altAudio = createInstantAudioElement(voiceEngine.objectUrl, curCfg, true, 1.08);
+                  return altAudio.play().then(() => {
+                    detachFirstGestureListener();
+                    voiceEngine.mode = 'audio';
+                    voiceEngine.status = 'playing';
+                    renderVoiceDock();
+                  });
+                }
+                throw new Error('No audio blob available');
+              })
+              .catch(() => {
+                if (pickFemaleBengaliVoice()) {
+                  voiceEngine.mode = 'speech';
+                  playBrowserFemaleSpeech(curCfg, true);
+                } else {
+                  voiceEngine.status = 'ready';
+                  renderVoiceDock();
+                }
+              });
+          });
+        }
       }
 
       function handleFirstPageGesture(ev) {
@@ -5024,45 +5108,52 @@
         if (dock && ev.target instanceof Node && dock.contains(ev.target)) {
           return;
         }
-        if (voiceEngine.mode === 'speech') {
+        if (voiceEngine.status === 'playing') {
+          detachFirstGestureListener();
+          return;
+        }
+        if (voiceEngine.mode === 'speech' && pickFemaleBengaliVoice()) {
           detachFirstGestureListener();
           playBrowserFemaleSpeech(getVoicePayloadConfig(), true);
           return;
         }
-        if (voiceEngine.audioEl) {
-          detachFirstGestureListener();
-          if (voiceEngine.status === 'playing' && !voiceEngine.audioEl.paused) return;
-          if (voiceEngine.status === 'ready') voiceEngine.audioEl.currentTime = 0;
-          voiceEngine.audioEl
-            .play()
-            .then(() => {
-              voiceEngine.status = 'playing';
-              renderVoiceDock();
-            })
-            .catch(() => {
-              attachFirstGestureListener();
-            });
-        }
+        playAudioSynchronouslyOnGesture(false);
       }
 
       function attachFirstGestureListener() {
         if (voiceEngine.gestureHookAttached || voiceEngine.userDismissed) return;
         voiceEngine.gestureHookAttached = true;
-        window.addEventListener('pointerdown', handleFirstPageGesture, true);
-        window.addEventListener('mousedown', handleFirstPageGesture, true);
-        window.addEventListener('touchstart', handleFirstPageGesture, true);
         window.addEventListener('click', handleFirstPageGesture, true);
+        window.addEventListener('touchend', handleFirstPageGesture, true);
+        window.addEventListener('pointerup', handleFirstPageGesture, true);
         window.addEventListener('keydown', handleFirstPageGesture, true);
       }
+
+      let lastVoiceDockSignature = '';
 
       function renderVoiceDock() {
         const root = document.getElementById('voice-dock-root');
         if (!root) return;
         const vCfg = getVoicePayloadConfig();
         if (state.route !== 'public' || !vCfg.enabled) {
-          root.innerHTML = '';
+          if (lastVoiceDockSignature !== 'hidden') {
+            lastVoiceDockSignature = 'hidden';
+            root.innerHTML = '';
+          }
           return;
         }
+
+        const isPlaying = voiceEngine.status === 'playing';
+        const isLoading = voiceEngine.status === 'loading';
+        const isBlocked = voiceEngine.status === 'blocked';
+        const ownerLabel = escapeHtml(vCfg.ownerName || 'দিল মোহাম্মদ সোহেল');
+        const hasPlayable = voiceEngine.mode === 'speech' || Boolean(voiceEngine.audioEl);
+        const nextSig = `${voiceEngine.collapsed}|${voiceEngine.status}|${hasPlayable}|${ownerLabel}`;
+
+        if (nextSig === lastVoiceDockSignature && root.firstElementChild) {
+          return;
+        }
+        lastVoiceDockSignature = nextSig;
 
         if (voiceEngine.collapsed) {
           root.innerHTML = `<button type="button" id="btn-voice-restore" class="ai-voice-dock" style="padding:10px 14px;cursor:pointer;gap:8px;max-width:none;" title="AI স্বাগত গাইড চালু করুন">
@@ -5072,40 +5163,22 @@
           document.getElementById('btn-voice-restore')?.addEventListener('click', () => {
             voiceEngine.collapsed = false;
             voiceEngine.userDismissed = false;
-            if (voiceEngine.audioEl) {
-              voiceEngine.audioEl.currentTime = 0;
-              voiceEngine.audioEl
-                .play()
-                .then(() => {
-                  voiceEngine.status = 'playing';
-                  renderVoiceDock();
-                })
-                .catch(() => {});
-            } else {
-              voiceEngine.loadedKey = '';
-              loadAndAttemptAutoWelcomeVoice(true);
-            }
+            playAudioSynchronouslyOnGesture(true);
           });
           return;
         }
-
-        const isPlaying = voiceEngine.status === 'playing';
-        const isLoading = voiceEngine.status === 'loading';
-        const isBlocked = voiceEngine.status === 'blocked';
-        const ownerLabel = escapeHtml(vCfg.ownerName || 'দিল মোহাম্মদ সোহেল');
-        const hasPlayable = voiceEngine.mode === 'speech' || Boolean(voiceEngine.audioEl);
 
         const subtitle = isLoading
           ? 'বাংলা স্বাগত ভয়েস চালু হচ্ছে...'
           : isPlaying
           ? `চলছে: ${ownerLabel} • 01789637029`
           : isBlocked
-          ? `ভয়েস শুনতে স্ক্রিনে বা এখানে ট্যাপ করুন`
+          ? `সাউন্ড শুনতে এখানে বা স্ক্রিনে ট্যাপ করুন`
           : voiceEngine.status === 'paused'
-          ? 'বিরতি চলছে — পুনরায় শুনতে ক্লিক করুন'
+          ? 'বিরতি চলছে — পুনরায় শুনতে ট্যাপ করুন'
           : `শুনতে প্লে চাপুন • 01789637029`;
 
-        root.innerHTML = `<div id="ai-voice-dock-card" class="ai-voice-dock" role="region" aria-label="AI Welcome Voice" style="cursor:${isBlocked ? 'pointer' : 'default'};">
+        root.innerHTML = `<div id="ai-voice-dock-card" class="ai-voice-dock" role="region" aria-label="AI Welcome Voice" style="cursor:${isPlaying ? 'default' : 'pointer'};">
           <button type="button" id="btn-voice-toggle" class="ai-voice-btn-main ${isBlocked || voiceEngine.status === 'ready' ? 'pulse' : ''}" title="${isPlaying ? 'Pause' : 'Play AI Welcome'}">
             ${isPlaying ? svgIcon('Pause', 18) : isLoading ? svgIcon('Volume2', 18) : svgIcon('Play', 18)}
           </button>
@@ -5120,16 +5193,16 @@
           </div>
           ${
             hasPlayable
-              ? `<button type="button" id="btn-voice-replay" style="background:none;border:none;color:#059669;cursor:pointer;padding:6px;display:inline-flex;" title="Replay">${svgIcon('RotateCcw', 15)}</button>`
+              ? `<button type="button" id="btn-voice-replay" style="background:none;border:none;color:#059669;cursor:pointer;padding:8px;display:inline-flex;touch-action:manipulation;" title="Replay">${svgIcon('RotateCcw', 15)}</button>`
               : ''
           }
-          <button type="button" id="btn-voice-dismiss" style="background:none;border:none;color:#64748b;cursor:pointer;padding:6px;display:inline-flex;" title="Minimize Voice Guide">${svgIcon('X', 15)}</button>
+          <button type="button" id="btn-voice-dismiss" style="background:none;border:none;color:#64748b;cursor:pointer;padding:8px;display:inline-flex;touch-action:manipulation;" title="Minimize Voice Guide">${svgIcon('X', 15)}</button>
         </div>`;
 
         const triggerPlayPause = () => {
-          detachFirstGestureListener();
           const curCfg = getVoicePayloadConfig();
-          if (voiceEngine.mode === 'speech') {
+          if (voiceEngine.mode === 'speech' && pickFemaleBengaliVoice()) {
+            detachFirstGestureListener();
             if (voiceEngine.status === 'playing') {
               stopBrowserSpeech();
               voiceEngine.status = 'paused';
@@ -5139,28 +5212,13 @@
             }
             return;
           }
-          if (!voiceEngine.audioEl) {
-            voiceEngine.loadedKey = '';
-            loadAndAttemptAutoWelcomeVoice(true);
-            return;
-          }
-          if (voiceEngine.status === 'playing' && !voiceEngine.audioEl.paused) {
+          if (voiceEngine.status === 'playing' && voiceEngine.audioEl && !voiceEngine.audioEl.paused) {
             voiceEngine.audioEl.pause();
             voiceEngine.status = 'paused';
             renderVoiceDock();
-          } else {
-            if (voiceEngine.status === 'ready') voiceEngine.audioEl.currentTime = 0;
-            voiceEngine.audioEl
-              .play()
-              .then(() => {
-                voiceEngine.status = 'playing';
-                renderVoiceDock();
-              })
-              .catch(() => {
-                voiceEngine.mode = 'speech';
-                playBrowserFemaleSpeech(curCfg, true);
-              });
+            return;
           }
+          playAudioSynchronouslyOnGesture(false);
         };
 
         document.getElementById('btn-voice-toggle')?.addEventListener('click', (e) => {
@@ -5179,22 +5237,11 @@
           e.stopPropagation();
           detachFirstGestureListener();
           const curCfg = getVoicePayloadConfig();
-          if (voiceEngine.mode === 'speech') {
+          if (voiceEngine.mode === 'speech' && pickFemaleBengaliVoice()) {
             playBrowserFemaleSpeech(curCfg, true);
             return;
           }
-          if (!voiceEngine.audioEl) return;
-          voiceEngine.audioEl.currentTime = 0;
-          voiceEngine.audioEl
-            .play()
-            .then(() => {
-              voiceEngine.status = 'playing';
-              renderVoiceDock();
-            })
-            .catch(() => {
-              voiceEngine.mode = 'speech';
-              playBrowserFemaleSpeech(curCfg, true);
-            });
+          playAudioSynchronouslyOnGesture(true);
         });
 
         document.getElementById('btn-voice-dismiss')?.addEventListener('click', (e) => {
@@ -5281,12 +5328,25 @@
         };
         audio.onerror = () => {
           if (srcUrl === '/assets/audio/dms-welcome-bn.mp3') {
-            createInstantAudioElement('./assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture, speedRate);
+            const fallbackAudio = createInstantAudioElement('./assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture, speedRate);
+            if (fromUserGesture) {
+              fallbackAudio.play().then(() => {
+                detachFirstGestureListener();
+                voiceEngine.status = 'playing';
+                renderVoiceDock();
+              }).catch(() => {});
+            }
             return;
           }
           voiceEngine.usingDefaultStaticAudio = false;
-          voiceEngine.mode = 'speech';
-          playBrowserFemaleSpeech(vCfg, fromUserGesture);
+          if (pickFemaleBengaliVoice()) {
+            voiceEngine.mode = 'speech';
+            playBrowserFemaleSpeech(vCfg, fromUserGesture);
+          } else {
+            voiceEngine.mode = 'audio';
+            voiceEngine.status = 'ready';
+            renderVoiceDock();
+          }
         };
         voiceEngine.audioEl = audio;
         return audio;
@@ -5333,6 +5393,9 @@
           return;
         }
 
+        // Pre-warm static audio immediately so synchronous tap works even before custom TTS fetch resolves
+        createInstantAudioElement('/assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture, 1.04);
+        attachFirstGestureListener();
         voiceEngine.usingDefaultStaticAudio = false;
         voiceEngine.status = 'loading';
         renderVoiceDock();
@@ -5367,8 +5430,14 @@
             renderVoiceDock();
           }
         } catch {
-          voiceEngine.mode = 'speech';
-          playBrowserFemaleSpeech(vCfg, fromUserGesture);
+          if (pickFemaleBengaliVoice()) {
+            voiceEngine.mode = 'speech';
+            playBrowserFemaleSpeech(vCfg, fromUserGesture);
+          } else {
+            voiceEngine.status = 'blocked';
+            attachFirstGestureListener();
+            renderVoiceDock();
+          }
         }
       }
 
