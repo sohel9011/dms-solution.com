@@ -73,14 +73,80 @@ function buildWelcomeSpeechScript(params: {
   aboutText?: string;
   customScript?: string;
 }): string {
-  const custom = cleanVoiceInput(params.customScript, 1000);
+  const custom = cleanVoiceInput(params.customScript, 1500);
   if (custom) return custom;
 
   const rawBrand = cleanVoiceInput(params.brandName, 80) || 'DMS Solution';
   const spokenBrand = rawBrand.toLowerCase() === 'dms solution' ? 'ডিএমএস সলিউশন' : rawBrand;
   const owner = cleanVoiceInput(params.ownerName, 100) || 'দিল মোহাম্মদ সোহেল';
 
-  return `আসসালামু আলাইকুম ও স্বাগতম ${spokenBrand}-এ! আমাদের ডিজিটাল প্ল্যাটফর্মে আপনাকে আন্তরিক শুভেচ্ছা। এখানে আধুনিক ওয়েব ডেভেলপমেন্ট, মোবাইল অ্যাপ, সফটওয়্যার ও ডিজিটাল সলিউশন তৈরি করা হয় এবং সারা বাংলাদেশের বিভিন্ন প্রতিষ্ঠানের সাথে আমরা সুনামের সাথে কাজ করছি। এই ওয়েবসাইট ও প্রতিষ্ঠানের কর্ণধার হলেন ${owner}। আমাদের সার্ভিস ও প্রজেক্টগুলো ঘুরে দেখুন এবং আপনার নতুন প্রজেক্ট শুরু করতে আমাদের সাথে যোগাযোগ করুন। ধন্যবাদ!`;
+  return `আসসালামু আলাইকুম ও স্বাগতম ${spokenBrand}-এ! আমাদের ডিজিটাল আইটি প্ল্যাটফর্মে আপনাকে আন্তরিক শুভেচ্ছা। আপনারা যারা নিজের ব্যবসার বা প্রতিষ্ঠানের জন্য ভালো মানের আধুনিক ওয়েবসাইট, অ্যান্ড্রয়েড ও আইওএস মোবাইল অ্যাপস, আকর্ষণীয় গেমস, ই-কমার্স প্ল্যাটফর্ম কিংবা যেকোনো ধরনের আইটি ও সফটওয়্যার সলিউশন তৈরি করতে চাচ্ছেন, তাদের জন্য আমরাই সেরা ও বিশ্বস্ত সমাধান। আমরা সম্পূর্ণ গ্যারান্টিসহ শতভাগ মানসম্মত, নিরাপদ ও প্রিমিয়াম সার্ভিস প্রদান করি এবং প্রজেক্ট ডেলিভারির পরও দীর্ঘমেয়াদী টেকনিক্যাল সাপোর্ট নিশ্চিত করি। সারা বাংলাদেশের বিভিন্ন প্রতিষ্ঠানের সাথে আমরা সুনামের সাথে কাজ করছি। এই প্রতিষ্ঠানের কর্ণধার হলেন ${owner}। আজই আপনার প্রজেক্ট শুরু করতে সরাসরি কল অথবা হোয়াটসঅ্যাপ করুন আমাদের নম্বরে: শূন্য এক সাত আট নয়, ছয় তিন সাত, শূন্য দুই নয়। আবারও বলছি, শূন্য এক সাত আট নয়, ছয় তিন সাত, শূন্য দুই নয়। ধন্যবাদ!`;
+}
+
+const naturalBnAudioCache = new Map<string, Buffer>();
+const naturalBnInFlight = new Map<string, Promise<Buffer>>();
+
+function splitBengaliSpeechChunks(text: string, maxLen = 175): string[] {
+  const sentences = text
+    .split(/(?<=[।!?.,:])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const chunks: string[] = [];
+  for (const sentence of sentences) {
+    if (sentence.length <= maxLen) {
+      chunks.push(sentence);
+      continue;
+    }
+    const words = sentence.split(/\s+/);
+    let current = '';
+    for (const word of words) {
+      if ((current + ' ' + word).trim().length > maxLen) {
+        if (current) chunks.push(current);
+        current = word;
+      } else {
+        current = (current + ' ' + word).trim();
+      }
+    }
+    if (current) chunks.push(current);
+  }
+  return chunks.length ? chunks : [text.slice(0, maxLen)];
+}
+
+async function synthesizeNaturalBengaliMp3(scriptText: string): Promise<Buffer> {
+  const key = crypto.createHash('sha256').update(scriptText).digest('hex');
+  const cached = naturalBnAudioCache.get(key);
+  if (cached) return cached;
+  const pending = naturalBnInFlight.get(key);
+  if (pending) return pending;
+
+  const task = (async () => {
+    const parts = splitBengaliSpeechChunks(scriptText);
+    const buffers: Buffer[] = [];
+    for (const part of parts) {
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=bn&client=tw-ob&q=${encodeURIComponent(part)}`;
+      const resp = await fetch(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      });
+      if (!resp.ok) {
+        throw new Error(`Bengali TTS upstream returned HTTP ${resp.status}`);
+      }
+      buffers.push(Buffer.from(await resp.arrayBuffer()));
+    }
+    const full = Buffer.concat(buffers);
+    if (naturalBnAudioCache.size >= 25) {
+      const oldest = naturalBnAudioCache.keys().next().value;
+      if (oldest) naturalBnAudioCache.delete(oldest);
+    }
+    naturalBnAudioCache.set(key, full);
+    return full;
+  })();
+
+  naturalBnInFlight.set(key, task);
+  try {
+    return await task;
+  } finally {
+    naturalBnInFlight.delete(key);
+  }
 }
 
 async function generateGeminiWelcomeWav(scriptText: string, voiceName: string): Promise<Buffer> {
@@ -108,7 +174,7 @@ async function generateGeminiWelcomeWav(scriptText: string, voiceName: string): 
                 {
                   text: scriptText,
                   speechMetadata: {
-                    style: 'Warm, welcoming, articulate Bengali presenter speaking clearly and naturally',
+                    style: 'Warm, clear, pleasant Bangladeshi female presenter speaking naturally and distinctly in Bengali',
                   },
                 },
               ],
@@ -354,6 +420,33 @@ async function startServer() {
     }
   });
 
+  // Natural Bengali female voice endpoint (works cleanly even when GEMINI_API_KEY is unset)
+  app.post('/api/voice/bengali-tts', async (req: Request, res: Response) => {
+    try {
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const scriptText = buildWelcomeSpeechScript({
+        brandName: body.brandName,
+        ownerName: body.ownerName,
+        tagline: body.tagline,
+        aboutText: body.aboutText,
+        customScript: body.customScript,
+      });
+      const mp3Buffer = await synthesizeNaturalBengaliMp3(scriptText);
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Content-Length', String(mp3Buffer.length));
+      res.setHeader('Cache-Control', 'public, max-age=600');
+      res.status(200).send(mp3Buffer);
+    } catch (err) {
+      const staticFallback = path.resolve(__dirname, 'public/assets/audio/dms-welcome-bn.mp3');
+      if (fs.existsSync(staticFallback)) {
+        res.sendFile(staticFallback);
+        return;
+      }
+      const message = err instanceof Error ? err.message : 'Unable to generate Bengali voice audio.';
+      res.status(502).json({ error: message });
+    }
+  });
+
   // Admin-only AI script writer for custom welcome speech
   app.post('/api/voice/draft-script', requireAdminAuth, async (req: AuthenticatedRequest, res: Response) => {
     if (!process.env.GEMINI_API_KEY) {
@@ -370,11 +463,11 @@ async function startServer() {
 
       const response = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
-        contents: `Write a natural, warm Bengali welcome speech (about 3-4 crisp sentences, ~50-65 words total, plain text without markdown or emojis) for visitors entering the "${brandName}" website. Mention that the website offers web, app, and digital engineering solutions across Bangladesh, mention the tagline "${tagline}", and clearly introduce the website owner "${ownerName}". ${aboutText ? `Additional context: ${aboutText}` : ''}`,
+        contents: `Write a warm, clear, pleasant Bengali female presenter welcome speech (about 5-6 crisp sentences, ~85-110 words total, plain text without markdown or emojis) for visitors entering "${brandName}". Mention that we build high-quality custom websites, mobile apps, games, business software, and all kinds of IT solutions across Bangladesh with full quality guarantee and reliable after-sales support. Mention the tagline "${tagline}", introduce the founder/owner "${ownerName}", and clearly invite visitors to call or WhatsApp on 01789637029 (০১৭৮৯-৬৩৭০২৯). ${aboutText ? `Additional context: ${aboutText}` : ''}`,
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           systemInstruction:
-            'You are a warm, articulate Bengali voice-over scriptwriter. Output ONLY natural spoken Bengali text suitable for text-to-speech, with no stage directions, quotes, bullet points, or markdown.',
+            'You are a warm, clear Bangladeshi female voice-over scriptwriter. Output ONLY natural spoken Bengali text suitable for text-to-speech, with no stage directions, quotes, bullet points, or markdown.',
         },
       });
 
@@ -395,7 +488,7 @@ async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, allowedHosts: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);

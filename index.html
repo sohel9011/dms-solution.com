@@ -21,8 +21,11 @@
     <link rel="preconnect" href="https://i.imgur.com" crossorigin />
     <link rel="dns-prefetch" href="https://i.imgur.com" />
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+    <link rel="preload" as="image" href="/src/assets/images/abstract_system_architecture_1797256909695.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/src/assets/images/dms-logo.png" fetchpriority="high" />
     <link rel="preload" as="image" href="https://i.imgur.com/lieLua4.jpg" fetchpriority="high" />
     <link rel="preload" as="image" href="https://i.imgur.com/YMDxajq.png" fetchpriority="high" />
+    <link rel="preload" as="audio" href="/assets/audio/dms-welcome-bn.mp3" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -164,7 +167,7 @@
         50% { transform: translate3d(2%, -2%, 0) scale(1.04); }
       }
 
-      /* Loading Screen (Bright White + Crisp Official Logo) */
+      /* Loading Screen (Instant non-blocking transition) */
       .loading-screen {
         position: fixed;
         inset: 0;
@@ -176,7 +179,7 @@
         justify-content: center;
         gap: 20px;
         padding: 24px;
-        transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
+        transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s;
       }
 
       .loading-screen.hidden {
@@ -545,20 +548,50 @@
         position: relative;
         overflow: hidden;
         border-radius: 26px;
-        border: 1px solid rgba(5, 150, 105, 0.2);
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 253, 245, 0.9) 52%, rgba(240, 253, 250, 0.95) 100%);
+        border: 1px solid rgba(5, 150, 105, 0.24);
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(236, 253, 245, 0.92) 52%, rgba(240, 253, 250, 0.97) 100%);
         box-shadow: 0 24px 60px -22px rgba(5, 150, 105, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
         padding: 40px 36px;
+        animation: heroInstantPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      @keyframes heroInstantPop {
+        0% { transform: scale(0.985); }
+        100% { transform: scale(1); }
       }
 
       .hero-banner-shell::before {
         content: "";
         position: absolute;
         inset: -40% -25%;
-        background: linear-gradient(112deg, transparent 36%, rgba(16, 185, 129, 0.14) 47%, rgba(52, 211, 153, 0.22) 50%, rgba(20, 184, 166, 0.12) 53%, transparent 64%);
+        background: linear-gradient(112deg, transparent 34%, rgba(15, 23, 42, 0.08) 44%, rgba(16, 185, 129, 0.2) 50%, rgba(15, 23, 42, 0.07) 56%, transparent 66%);
         pointer-events: none;
         z-index: 0;
         transform: translateX(-45%);
+      }
+
+      .hero-dark-flash {
+        position: absolute;
+        inset: -10% -35%;
+        background: linear-gradient(
+          115deg,
+          transparent 20%,
+          rgba(2, 6, 23, 0.85) 37%,
+          rgba(15, 23, 42, 0.95) 48%,
+          rgba(16, 185, 129, 0.6) 54%,
+          rgba(2, 6, 23, 0.78) 60%,
+          transparent 78%
+        );
+        pointer-events: none;
+        z-index: 3;
+        transform: translateX(-115%) skewX(-12deg);
+        animation: darkFlashReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      @keyframes darkFlashReveal {
+        0% { opacity: 0.95; transform: translateX(-110%) skewX(-12deg); }
+        55% { opacity: 0.85; }
+        100% { opacity: 0; transform: translateX(120%) skewX(-12deg); }
       }
 
       .animations-on .hero-banner-shell::before {
@@ -642,9 +675,9 @@
         height: 100%;
         border-radius: 18px;
         overflow: hidden;
-        border: 2px solid rgba(16, 185, 129, 0.35);
-        background: #ecfdf5;
-        box-shadow: 0 22px 48px -16px rgba(5, 150, 105, 0.28), 0 0 24px -6px rgba(16, 185, 129, 0.24);
+        border: 2px solid rgba(15, 23, 42, 0.85);
+        background: #090d16 url('/src/assets/images/abstract_system_architecture_1797256909695.jpg') center/cover no-repeat;
+        box-shadow: 0 24px 52px -14px rgba(15, 23, 42, 0.36), 0 0 26px -6px rgba(16, 185, 129, 0.28);
       }
 
       .hero-media-frame img {
@@ -711,24 +744,25 @@
       .hero-light-gleam {
         position: absolute;
         inset: 0;
-        background: linear-gradient(125deg, transparent 28%, rgba(255, 255, 255, 0.42) 46%, rgba(167, 243, 208, 0.28) 50%, transparent 66%);
+        background: linear-gradient(125deg, transparent 22%, rgba(2, 6, 23, 0.78) 40%, rgba(15, 23, 42, 0.9) 48%, rgba(16, 185, 129, 0.45) 54%, transparent 68%);
         pointer-events: none;
-        transform: translateX(-110%);
+        transform: translateX(-115%);
+        z-index: 2;
       }
 
       .animations-on .hero-light-gleam {
-        animation: frameGleam 4.6s ease-in-out infinite;
+        animation: frameGleam 3.8s ease-in-out infinite;
       }
 
       @keyframes frameGleam {
-        0%, 18% { transform: translateX(-110%); }
-        52%, 100% { transform: translateX(125%); }
+        0%, 10% { transform: translateX(-115%); }
+        45%, 100% { transform: translateX(125%); }
       }
 
       .media-scrim {
         position: absolute;
         inset: 0;
-        background: linear-gradient(to top, rgba(6, 78, 59, 0.16), transparent 45%, transparent);
+        background: linear-gradient(to top, rgba(2, 6, 23, 0.34), transparent 48%, rgba(2, 6, 23, 0.14));
         pointer-events: none;
       }
 
@@ -1209,7 +1243,7 @@
     </style>
   </head>
   <body class="bg-midnight-mesh animations-on">
-    <div id="loading-screen" class="loading-screen" aria-live="polite" aria-label="Loading DMS Solution">
+    <div id="loading-screen" class="loading-screen hidden" aria-live="polite" aria-label="Loading DMS Solution">
       <div class="loader-badge">
         <img
           src="https://i.imgur.com/YMDxajq.png"
@@ -1239,6 +1273,7 @@
     <!-- Optional baked snapshot for standalone static HTML deployment -->
     <script>
       window.__DMS_STATIC_SNAPSHOT__ = null;
+      window.__DMS_FIREBASE_CONFIG__ = null;
     </script>
 
     <script type="module">
@@ -1403,6 +1438,7 @@
               welcomeVoiceEnabled: true,
               welcomeVoiceOwnerName: 'দিল মোহাম্মদ সোহেল',
               welcomeVoiceName: 'Kore',
+              welcomeVoiceGender: 'female',
               welcomeVoiceScript: '',
             },
           },
@@ -1673,6 +1709,7 @@
         db: null,
         auth: null,
         storage: null,
+        firebaseConfig: null,
         firebaseError: '',
         isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
         authReady: false,
@@ -2109,15 +2146,24 @@
       }
 
       async function loadFirebaseConfig() {
-        const res = await fetch('/firebase-applet-config.json', { cache: 'no-store' });
-        if (!res.ok) {
-          throw new Error('Firebase configuration file could not be loaded.');
+        if (window.__DMS_FIREBASE_CONFIG__ && window.__DMS_FIREBASE_CONFIG__.projectId && window.__DMS_FIREBASE_CONFIG__.apiKey) {
+          return window.__DMS_FIREBASE_CONFIG__;
         }
-        const cfg = await res.json();
-        if (!cfg || !cfg.projectId || !cfg.apiKey) {
-          throw new Error('Invalid Firebase configuration.');
+        const candidateUrls = ['/firebase-applet-config.json', './firebase-applet-config.json'];
+        for (const url of candidateUrls) {
+          try {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (res.ok) {
+              const cfg = await res.json();
+              if (cfg && cfg.projectId && cfg.apiKey) {
+                return cfg;
+              }
+            }
+          } catch {
+            // Try next candidate path
+          }
         }
-        return cfg;
+        throw new Error('Firebase configuration file could not be loaded.');
       }
 
       async function initBackend() {
@@ -2138,6 +2184,7 @@
             import('https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js'),
             import('https://www.gstatic.com/firebasejs/11.4.0/firebase-storage.js'),
           ]);
+          state.firebaseConfig = fbCfg;
 
           ({ initializeApp } = appMod);
           ({ getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } = authMod);
@@ -2644,7 +2691,7 @@
         const progressEl = htmlClone.querySelector('#upload-progress-root');
         if (progressEl) progressEl.innerHTML = '';
         const loaderEl = htmlClone.querySelector('#loading-screen');
-        if (loaderEl) loaderEl.classList.remove('hidden');
+        if (loaderEl) loaderEl.classList.add('hidden');
 
         let docText = '<!doctype html>\n' + htmlClone.outerHTML;
         const safeJson = JSON.stringify(snapshot).replace(/<\/script/gi, '<\\/script');
@@ -2652,6 +2699,13 @@
           /window\.__DMS_STATIC_SNAPSHOT__\s*=\s*[^;]+;/,
           `window.__DMS_STATIC_SNAPSHOT__ = ${safeJson};`
         );
+        if (state.firebaseConfig) {
+          const safeFbJson = JSON.stringify(state.firebaseConfig).replace(/<\/script/gi, '<\\/script');
+          docText = docText.replace(
+            /window\.__DMS_FIREBASE_CONFIG__\s*=\s*[^;]+;/,
+            `window.__DMS_FIREBASE_CONFIG__ = ${safeFbJson};`
+          );
+        }
 
         const blob = new Blob([docText], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -2916,6 +2970,7 @@
           html += `<section class="section-block" style="padding:36px 0 64px;">
             <div class="container">
               <div class="hero-banner-shell">
+                <div class="hero-dark-flash" aria-hidden="true"></div>
                 <svg class="hero-zigzag-svg" viewBox="0 0 1200 540" preserveAspectRatio="none" aria-hidden="true">
                   <defs>
                     <linearGradient id="dms-zig-grad-1" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -2968,6 +3023,7 @@
                   <div class="hero-media-frame">
                     ${safeImgTag(heroCover, displayBrand, displayBrand, 'width:100%;height:100%;object-fit:cover;', true)}
                     <div class="media-scrim"></div>
+                    <div class="hero-dark-flash" aria-hidden="true"></div>
                     <div class="hero-light-gleam" aria-hidden="true"></div>
                     <svg class="hero-zigzag-svg" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true" style="opacity:0.75;">
                       <polyline class="zig-beam" stroke="url(#dms-zig-grad-1)" points="0,36 110,12 220,52 340,14 460,54 600,18" />
@@ -4455,23 +4511,28 @@
                 <input class="input-ctrl cfg-sec-val" data-sec-key="welcomeVoiceOwnerName" value="${escapeHtml(c.sections.welcomeVoiceOwnerName || 'দিল মোহাম্মদ সোহেল')}" placeholder="দিল মোহাম্মদ সোহেল" />
               </div>
               <div>
-                <label class="field-label">AI Voice Persona</label>
+                <label class="field-label">AI Voice Persona (নারী / পুরুষ কণ্ঠ)</label>
                 <select class="select-ctrl cfg-sec-val" data-sec-key="welcomeVoiceName">
                   ${[
-                    ['Kore', 'Kore — Warm & Articulate'],
-                    ['Zephyr', 'Zephyr — Bright & Friendly'],
-                    ['Puck', 'Puck — Energetic Host'],
-                    ['Charon', 'Charon — Deep Executive'],
-                    ['Fenrir', 'Fenrir — Bold Narrative'],
+                    ['Kore', 'Kore — Female Warm & Clear (মেয়ের গলা • ডিফল্ট)'],
+                    ['Zephyr', 'Zephyr — Female Bright (মেয়ের গলা)'],
+                    ['Charon', 'Charon — Male Deep & Articulate (ছেলের গলা)'],
+                    ['Fenrir', 'Fenrir — Male Bold Narrative (ছেলের গলা)'],
+                    ['Puck', 'Puck — Male Energetic Host (ছেলের গলা)'],
                   ]
-                    .map(([val, lbl]) => `<option value="${val}" ${(c.sections.welcomeVoiceName || 'Kore') === val ? 'selected' : ''}>${lbl}</option>`)
+                    .map(([val, lbl]) => {
+                      const activeVoice = (c.sections.welcomeVoiceName === 'Charon' && c.sections.welcomeVoiceGender !== 'custom')
+                        ? 'Kore'
+                        : (c.sections.welcomeVoiceName || 'Kore');
+                      return `<option value="${val}" ${activeVoice === val ? 'selected' : ''}>${lbl}</option>`;
+                    })
                     .join('')}
                 </select>
               </div>
             </div>
             <div>
-              <label class="field-label">Custom Bengali Welcome Script (ঐচ্ছিক — খালি রাখলে ডিফল্ট স্বাগত বার্তা বলবে)</label>
-              <textarea id="voice-custom-script" rows="3" class="textarea-ctrl cfg-sec-val" data-sec-key="welcomeVoiceScript" placeholder="আসসালামু আলাইকুম ও স্বাগতম ডিএমএস সলিউশনে! ... এই প্রতিষ্ঠানের কর্ণধার দিল মোহাম্মদ সোহেল।">${escapeHtml(c.sections.welcomeVoiceScript || '')}</textarea>
+              <label class="field-label">Custom Bengali Welcome Script (ঐচ্ছিক — খালি রাখলে ওয়েবসাইট, অ্যাপ, গেমস, আইটি সার্ভিস, গ্যারান্টি ও 01789637029 বলবে)</label>
+              <textarea id="voice-custom-script" rows="3" class="textarea-ctrl cfg-sec-val" data-sec-key="welcomeVoiceScript" placeholder="আসসালামু আলাইকুম ও স্বাগতম ডিএমএস সলিউশনে! ... যোগাযোগ নম্বর ০১৭৮৯-৬৩৭০২৯।">${escapeHtml(c.sections.welcomeVoiceScript || '')}</textarea>
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <button type="button" id="btn-ai-draft-voice" class="btn-secondary">${svgIcon('Sparkles', 15)}<span>Generate Bengali Script with AI</span></button>
@@ -4724,24 +4785,32 @@
       }
 
       // =========================================================================
-      // 10B. AI AUTO-WELCOME VOICE ENGINE (GEMINI TTS)
+      // 10B. AI AUTO-WELCOME VOICE ENGINE (GEMINI TTS + MALE SPEECH FALLBACK)
       // =========================================================================
+      try {
+        sessionStorage.removeItem('dms_voice_dismissed');
+      } catch {}
+
       const voiceEngine = {
+        mode: 'audio', // 'audio' (MP3 / Gemini TTS) | 'speech' (Browser bn voice fallback)
         audioEl: null,
         previewAudio: null,
         objectUrl: '',
         loadedKey: '',
-        status: 'idle', // idle | loading | playing | paused | blocked | ready | muted | error
+        status: 'idle', // idle | loading | playing | paused | blocked | ready | muted
         errorMessage: '',
-        userDismissed: (() => {
-          try {
-            return sessionStorage.getItem('dms_voice_dismissed') === '1';
-          } catch {
-            return false;
-          }
-        })(),
+        speechStartedOnce: false,
+        userDismissed: false,
+        collapsed: false,
         gestureHookAttached: false,
       };
+
+      function buildClientWelcomeScript(vCfg) {
+        if (vCfg.customScript) return vCfg.customScript;
+        const brand = (vCfg.brandName || 'DMS Solution').toLowerCase() === 'dms solution' ? 'ডিএমএস সলিউশন' : vCfg.brandName;
+        const owner = vCfg.ownerName || 'দিল মোহাম্মদ সোহেল';
+        return `আসসালামু আলাইকুম ও স্বাগতম ${brand}-এ! আমাদের ডিজিটাল আইটি প্ল্যাটফর্মে আপনাকে আন্তরিক শুভেচ্ছা। আপনারা যারা নিজের ব্যবসার বা প্রতিষ্ঠানের জন্য ভালো মানের আধুনিক ওয়েবসাইট, অ্যান্ড্রয়েড ও আইওএস মোবাইল অ্যাপস, আকর্ষণীয় গেমস, ই-কমার্স প্ল্যাটফর্ম কিংবা যেকোনো ধরনের আইটি ও সফটওয়্যার সলিউশন তৈরি করতে চাচ্ছেন, তাদের জন্য আমরাই সেরা ও বিশ্বস্ত সমাধান। আমরা সম্পূর্ণ গ্যারান্টিসহ শতভাগ মানসম্মত, নিরাপদ ও প্রিমিয়াম সার্ভিস প্রদান করি এবং প্রজেক্ট ডেলিভারির পরও দীর্ঘমেয়াদী টেকনিক্যাল সাপোর্ট নিশ্চিত করি। সারা বাংলাদেশের বিভিন্ন প্রতিষ্ঠানের সাথে আমরা সুনামের সাথে কাজ করছি। এই প্রতিষ্ঠানের কর্ণধার হলেন ${owner}। আজই আপনার প্রজেক্ট শুরু করতে সরাসরি কল অথবা হোয়াটসঅ্যাপ করুন আমাদের নম্বরে: শূন্য এক সাত আট নয়, ছয় তিন সাত, শূন্য দুই নয়। আবারও বলছি, শূন্য এক সাত আট নয়, ছয় তিন সাত, শূন্য দুই নয়। ধন্যবাদ!`;
+      }
 
       function getVoicePayloadConfig() {
         const cfg = state.publicData.config;
@@ -4749,7 +4818,8 @@
         const enabled = sec.welcomeVoiceEnabled !== false;
         const ownerName = (sec.welcomeVoiceOwnerName || cfg.personal?.fullName || 'দিল মোহাম্মদ সোহেল').trim();
         const brandName = (cfg.personal?.professionalName || cfg.customization?.siteTitle || 'DMS Solution').trim();
-        const voiceName = sec.welcomeVoiceName || 'Kore';
+        const rawVoice = sec.welcomeVoiceName || 'Kore';
+        const voiceName = (rawVoice === 'Charon' && sec.welcomeVoiceGender !== 'custom') ? 'Kore' : rawVoice;
         const customScript = (sec.welcomeVoiceScript || '').trim();
         const tagline = (cfg.personal?.shortTagline || cfg.customization?.siteDescription || '').trim();
         const aboutText = (cfg.personal?.aboutMe || '').trim();
@@ -4757,15 +4827,105 @@
         return { enabled, ownerName, brandName, voiceName, customScript, tagline, aboutText, key };
       }
 
+      function stopBrowserSpeech() {
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch {}
+        }
+      }
+
+      function pickFemaleBengaliVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const bnFemale = voices.find((v) => /bn/i.test(v.lang) && /female|woman|nabanita|tanishaa|kalpana|sangeeta/i.test(v.name));
+        if (bnFemale) return bnFemale;
+        const bnNotMale = voices.find((v) => /bn/i.test(v.lang) && !/male|man|rishi|pradeep|bashkar|navid/i.test(v.name));
+        if (bnNotMale) return bnNotMale;
+        // Never fall back to English voices for Bengali text (causes garbled pronunciation)
+        return voices.find((v) => /bn/i.test(v.lang)) || null;
+      }
+
+      function playBrowserFemaleSpeech(vCfg, fromUserGesture = false) {
+        if (!('speechSynthesis' in window)) {
+          voiceEngine.status = 'ready';
+          renderVoiceDock();
+          return;
+        }
+        const chosen = pickFemaleBengaliVoice();
+        if (!chosen) {
+          voiceEngine.status = 'ready';
+          renderVoiceDock();
+          return;
+        }
+        stopBrowserSpeech();
+        const text = buildClientWelcomeScript(vCfg);
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = chosen.lang || 'bn-BD';
+        utter.pitch = 1.0;
+        utter.rate = 0.96;
+        utter.volume = 1;
+        utter.voice = chosen;
+
+        let started = false;
+        utter.onstart = () => {
+          started = true;
+          voiceEngine.speechStartedOnce = true;
+          voiceEngine.status = 'playing';
+          renderVoiceDock();
+        };
+        utter.onend = () => {
+          voiceEngine.status = 'ready';
+          renderVoiceDock();
+        };
+        utter.onerror = () => {
+          if (!started && !fromUserGesture) {
+            voiceEngine.status = 'blocked';
+            attachFirstGestureListener();
+          } else {
+            voiceEngine.status = 'ready';
+          }
+          renderVoiceDock();
+        };
+
+        try {
+          window.speechSynthesis.speak(utter);
+          if (!fromUserGesture) {
+            setTimeout(() => {
+              if (!started && state.route === 'public' && !voiceEngine.userDismissed) {
+                if (window.speechSynthesis.speaking) {
+                  voiceEngine.status = 'playing';
+                } else {
+                  stopBrowserSpeech();
+                  voiceEngine.status = 'blocked';
+                  attachFirstGestureListener();
+                }
+                renderVoiceDock();
+              }
+            }, 420);
+          } else {
+            voiceEngine.status = 'playing';
+            renderVoiceDock();
+          }
+        } catch {
+          voiceEngine.status = 'blocked';
+          attachFirstGestureListener();
+          renderVoiceDock();
+        }
+      }
+
       function detachFirstGestureListener() {
         if (!voiceEngine.gestureHookAttached) return;
         voiceEngine.gestureHookAttached = false;
         window.removeEventListener('pointerdown', handleFirstPageGesture, true);
+        window.removeEventListener('mousedown', handleFirstPageGesture, true);
+        window.removeEventListener('touchstart', handleFirstPageGesture, true);
+        window.removeEventListener('click', handleFirstPageGesture, true);
         window.removeEventListener('keydown', handleFirstPageGesture, true);
       }
 
       function handleFirstPageGesture(ev) {
-        if (voiceEngine.userDismissed) {
+        if (voiceEngine.userDismissed || voiceEngine.collapsed) {
           detachFirstGestureListener();
           return;
         }
@@ -4773,16 +4933,24 @@
         if (dock && ev.target instanceof Node && dock.contains(ev.target)) {
           return;
         }
-        detachFirstGestureListener();
-        if (voiceEngine.audioEl && (voiceEngine.status === 'blocked' || voiceEngine.status === 'ready')) {
-          voiceEngine.audioEl.currentTime = 0;
+        if (voiceEngine.mode === 'speech') {
+          detachFirstGestureListener();
+          playBrowserFemaleSpeech(getVoicePayloadConfig(), true);
+          return;
+        }
+        if (voiceEngine.audioEl) {
+          detachFirstGestureListener();
+          if (voiceEngine.status === 'playing' && !voiceEngine.audioEl.paused) return;
+          if (voiceEngine.status === 'ready') voiceEngine.audioEl.currentTime = 0;
           voiceEngine.audioEl
             .play()
             .then(() => {
               voiceEngine.status = 'playing';
               renderVoiceDock();
             })
-            .catch(() => {});
+            .catch(() => {
+              attachFirstGestureListener();
+            });
         }
       }
 
@@ -4790,6 +4958,9 @@
         if (voiceEngine.gestureHookAttached || voiceEngine.userDismissed) return;
         voiceEngine.gestureHookAttached = true;
         window.addEventListener('pointerdown', handleFirstPageGesture, true);
+        window.addEventListener('mousedown', handleFirstPageGesture, true);
+        window.addEventListener('touchstart', handleFirstPageGesture, true);
+        window.addEventListener('click', handleFirstPageGesture, true);
         window.addEventListener('keydown', handleFirstPageGesture, true);
       }
 
@@ -4797,8 +4968,33 @@
         const root = document.getElementById('voice-dock-root');
         if (!root) return;
         const vCfg = getVoicePayloadConfig();
-        if (state.route !== 'public' || !vCfg.enabled || voiceEngine.userDismissed || voiceEngine.status === 'idle' || voiceEngine.status === 'error') {
+        if (state.route !== 'public' || !vCfg.enabled) {
           root.innerHTML = '';
+          return;
+        }
+
+        if (voiceEngine.collapsed) {
+          root.innerHTML = `<button type="button" id="btn-voice-restore" class="ai-voice-dock" style="padding:10px 14px;cursor:pointer;gap:8px;max-width:none;" title="AI স্বাগত গাইড চালু করুন">
+            <span class="ai-voice-btn-main" style="width:32px;height:32px;border-radius:10px;">${svgIcon('Volume2', 16)}</span>
+            <span style="font-size:12px;font-weight:700;color:#0f172a;">AI বাংলা ভয়েস</span>
+          </button>`;
+          document.getElementById('btn-voice-restore')?.addEventListener('click', () => {
+            voiceEngine.collapsed = false;
+            voiceEngine.userDismissed = false;
+            if (voiceEngine.audioEl) {
+              voiceEngine.audioEl.currentTime = 0;
+              voiceEngine.audioEl
+                .play()
+                .then(() => {
+                  voiceEngine.status = 'playing';
+                  renderVoiceDock();
+                })
+                .catch(() => {});
+            } else {
+              voiceEngine.loadedKey = '';
+              loadAndAttemptAutoWelcomeVoice(true);
+            }
+          });
           return;
         }
 
@@ -4806,19 +5002,20 @@
         const isLoading = voiceEngine.status === 'loading';
         const isBlocked = voiceEngine.status === 'blocked';
         const ownerLabel = escapeHtml(vCfg.ownerName || 'দিল মোহাম্মদ সোহেল');
+        const hasPlayable = voiceEngine.mode === 'speech' || Boolean(voiceEngine.audioEl);
 
         const subtitle = isLoading
-          ? 'AI স্বাগত ভয়েস লোড হচ্ছে...'
+          ? 'বাংলা স্বাগত ভয়েস চালু হচ্ছে...'
           : isPlaying
-          ? `স্বাগতম DMS Solution-এ • ${ownerLabel}`
+          ? `চলছে: ${ownerLabel} • 01789637029`
           : isBlocked
-          ? `স্বাগত বার্তা শুনতে ক্লিক করুন • ${ownerLabel}`
+          ? `ভয়েস শুনতে স্ক্রিনে বা এখানে ট্যাপ করুন`
           : voiceEngine.status === 'paused'
-          ? 'বিরতি চলছে — পুনরায় চালাতে চাপুন'
-          : `আবার শুনুন • ${ownerLabel}`;
+          ? 'বিরতি চলছে — পুনরায় শুনতে ক্লিক করুন'
+          : `শুনতে প্লে চাপুন • 01789637029`;
 
-        root.innerHTML = `<div class="ai-voice-dock" role="region" aria-label="AI Welcome Voice">
-          <button type="button" id="btn-voice-toggle" class="ai-voice-btn-main ${isBlocked ? 'pulse' : ''}" title="${isPlaying ? 'Pause' : 'Play AI Welcome'}">
+        root.innerHTML = `<div id="ai-voice-dock-card" class="ai-voice-dock" role="region" aria-label="AI Welcome Voice" style="cursor:${isBlocked ? 'pointer' : 'default'};">
+          <button type="button" id="btn-voice-toggle" class="ai-voice-btn-main ${isBlocked || voiceEngine.status === 'ready' ? 'pulse' : ''}" title="${isPlaying ? 'Pause' : 'Play AI Welcome'}">
             ${isPlaying ? svgIcon('Pause', 18) : isLoading ? svgIcon('Volume2', 18) : svgIcon('Play', 18)}
           </button>
           <div style="flex:1;min-width:0;">
@@ -4831,17 +5028,32 @@
             <p class="truncate" style="font-size:11px;color:#475569;margin-top:2px;">${subtitle}</p>
           </div>
           ${
-            voiceEngine.audioEl
+            hasPlayable
               ? `<button type="button" id="btn-voice-replay" style="background:none;border:none;color:#059669;cursor:pointer;padding:6px;display:inline-flex;" title="Replay">${svgIcon('RotateCcw', 15)}</button>`
               : ''
           }
-          <button type="button" id="btn-voice-dismiss" style="background:none;border:none;color:#64748b;cursor:pointer;padding:6px;display:inline-flex;" title="Close Voice Guide">${svgIcon('X', 15)}</button>
+          <button type="button" id="btn-voice-dismiss" style="background:none;border:none;color:#64748b;cursor:pointer;padding:6px;display:inline-flex;" title="Minimize Voice Guide">${svgIcon('X', 15)}</button>
         </div>`;
 
-        document.getElementById('btn-voice-toggle')?.addEventListener('click', () => {
+        const triggerPlayPause = () => {
           detachFirstGestureListener();
-          if (!voiceEngine.audioEl) return;
-          if (voiceEngine.status === 'playing') {
+          const curCfg = getVoicePayloadConfig();
+          if (voiceEngine.mode === 'speech') {
+            if (voiceEngine.status === 'playing') {
+              stopBrowserSpeech();
+              voiceEngine.status = 'paused';
+              renderVoiceDock();
+            } else {
+              playBrowserFemaleSpeech(curCfg, true);
+            }
+            return;
+          }
+          if (!voiceEngine.audioEl) {
+            voiceEngine.loadedKey = '';
+            loadAndAttemptAutoWelcomeVoice(true);
+            return;
+          }
+          if (voiceEngine.status === 'playing' && !voiceEngine.audioEl.paused) {
             voiceEngine.audioEl.pause();
             voiceEngine.status = 'paused';
             renderVoiceDock();
@@ -4853,12 +5065,33 @@
                 voiceEngine.status = 'playing';
                 renderVoiceDock();
               })
-              .catch(() => {});
+              .catch(() => {
+                voiceEngine.mode = 'speech';
+                playBrowserFemaleSpeech(curCfg, true);
+              });
+          }
+        };
+
+        document.getElementById('btn-voice-toggle')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          triggerPlayPause();
+        });
+
+        document.getElementById('ai-voice-dock-card')?.addEventListener('click', (e) => {
+          if (e.target instanceof Element && e.target.closest('button')) return;
+          if (voiceEngine.status !== 'playing') {
+            triggerPlayPause();
           }
         });
 
-        document.getElementById('btn-voice-replay')?.addEventListener('click', () => {
+        document.getElementById('btn-voice-replay')?.addEventListener('click', (e) => {
+          e.stopPropagation();
           detachFirstGestureListener();
+          const curCfg = getVoicePayloadConfig();
+          if (voiceEngine.mode === 'speech') {
+            playBrowserFemaleSpeech(curCfg, true);
+            return;
+          }
           if (!voiceEngine.audioEl) return;
           voiceEngine.audioEl.currentTime = 0;
           voiceEngine.audioEl
@@ -4867,35 +5100,26 @@
               voiceEngine.status = 'playing';
               renderVoiceDock();
             })
-            .catch(() => {});
+            .catch(() => {
+              voiceEngine.mode = 'speech';
+              playBrowserFemaleSpeech(curCfg, true);
+            });
         });
 
-        document.getElementById('btn-voice-dismiss')?.addEventListener('click', () => {
+        document.getElementById('btn-voice-dismiss')?.addEventListener('click', (e) => {
+          e.stopPropagation();
           detachFirstGestureListener();
+          stopBrowserSpeech();
           if (voiceEngine.audioEl) {
             voiceEngine.audioEl.pause();
           }
-          voiceEngine.userDismissed = true;
-          voiceEngine.status = 'muted';
-          try {
-            sessionStorage.setItem('dms_voice_dismissed', '1');
-          } catch {}
+          voiceEngine.collapsed = true;
+          voiceEngine.status = 'paused';
           renderVoiceDock();
         });
       }
 
-      async function loadAndAttemptAutoWelcomeVoice() {
-        const vCfg = getVoicePayloadConfig();
-        if (!vCfg.enabled || voiceEngine.userDismissed || state.route !== 'public') return;
-        if (voiceEngine.loadedKey === vCfg.key && voiceEngine.audioEl) {
-          renderVoiceDock();
-          return;
-        }
-
-        voiceEngine.loadedKey = vCfg.key;
-        voiceEngine.status = 'loading';
-        renderVoiceDock();
-
+      async function fetchNaturalBengaliAudioBlob(vCfg) {
         try {
           const resp = await fetch('/api/voice/welcome', {
             method: 'POST',
@@ -4909,32 +5133,117 @@
               customScript: vCfg.customScript,
             }),
           });
+          if (resp.ok) {
+            const b = await resp.blob();
+            if (b.size > 1000) return b;
+          }
+        } catch {
+          // Try server natural Bengali endpoint next
+        }
 
-          if (!resp.ok) {
-            throw new Error(`HTTP ${resp.status}`);
+        try {
+          const bnResp = await fetch('/api/voice/bengali-tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              brandName: vCfg.brandName,
+              ownerName: vCfg.ownerName,
+              tagline: vCfg.tagline,
+              aboutText: vCfg.aboutText,
+              customScript: vCfg.customScript,
+            }),
+          });
+          if (bnResp.ok) {
+            const b = await bnResp.blob();
+            if (b.size > 1000) return b;
+          }
+        } catch {
+          // Static hosting fallback next
+        }
+
+        for (const staticUrl of ['/assets/audio/dms-welcome-bn.mp3', './assets/audio/dms-welcome-bn.mp3']) {
+          try {
+            const fileResp = await fetch(staticUrl);
+            if (fileResp.ok) {
+              const b = await fileResp.blob();
+              if (b.size > 1000) return b;
+            }
+          } catch {
+            // Try next candidate
+          }
+        }
+        return null;
+      }
+
+      function createInstantAudioElement(srcUrl, vCfg, fromUserGesture) {
+        if (voiceEngine.audioEl) {
+          voiceEngine.audioEl.pause();
+        }
+        const audio = new Audio(srcUrl);
+        audio.preload = 'auto';
+        audio.onended = () => {
+          voiceEngine.status = 'ready';
+          renderVoiceDock();
+        };
+        audio.onerror = () => {
+          if (srcUrl === '/assets/audio/dms-welcome-bn.mp3') {
+            createInstantAudioElement('./assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture);
+            return;
+          }
+          voiceEngine.mode = 'speech';
+          playBrowserFemaleSpeech(vCfg, fromUserGesture);
+        };
+        voiceEngine.audioEl = audio;
+        return audio;
+      }
+
+      async function loadAndAttemptAutoWelcomeVoice(fromUserGesture = false) {
+        const vCfg = getVoicePayloadConfig();
+        if (!vCfg.enabled || voiceEngine.userDismissed || state.route !== 'public') return;
+        if (voiceEngine.loadedKey === vCfg.key && (voiceEngine.audioEl || voiceEngine.mode === 'speech')) {
+          renderVoiceDock();
+          return;
+        }
+
+        voiceEngine.loadedKey = vCfg.key;
+        voiceEngine.mode = 'audio';
+        voiceEngine.collapsed = false;
+
+        // Instant zero-latency playback path for default Bengali female guide
+        if (!vCfg.customScript && vCfg.voiceName === 'Kore') {
+          const instantAudio = createInstantAudioElement('/assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture);
+          attachFirstGestureListener();
+          voiceEngine.status = 'loading';
+          renderVoiceDock();
+
+          try {
+            await instantAudio.play();
+            detachFirstGestureListener();
+            voiceEngine.status = 'playing';
+            renderVoiceDock();
+          } catch {
+            voiceEngine.status = 'blocked';
+            attachFirstGestureListener();
+            renderVoiceDock();
+          }
+          return;
+        }
+
+        voiceEngine.status = 'loading';
+        renderVoiceDock();
+
+        try {
+          const blob = await fetchNaturalBengaliAudioBlob(vCfg);
+          if (!blob) {
+            throw new Error('No audio source available');
           }
 
-          const blob = await resp.blob();
           if (voiceEngine.objectUrl) {
             URL.revokeObjectURL(voiceEngine.objectUrl);
           }
           voiceEngine.objectUrl = URL.createObjectURL(blob);
 
-          if (voiceEngine.audioEl) {
-            voiceEngine.audioEl.pause();
-          }
-
-          const audio = new Audio(voiceEngine.objectUrl);
-          audio.preload = 'auto';
-          audio.onended = () => {
-            voiceEngine.status = 'ready';
-            renderVoiceDock();
-          };
-          audio.onerror = () => {
-            voiceEngine.status = 'error';
-            renderVoiceDock();
-          };
-          voiceEngine.audioEl = audio;
+          const audio = createInstantAudioElement(voiceEngine.objectUrl, vCfg, fromUserGesture);
 
           if (state.route !== 'public' || voiceEngine.userDismissed) {
             voiceEngine.status = 'ready';
@@ -4944,6 +5253,7 @@
 
           try {
             await audio.play();
+            detachFirstGestureListener();
             voiceEngine.status = 'playing';
             renderVoiceDock();
           } catch {
@@ -4952,14 +5262,15 @@
             renderVoiceDock();
           }
         } catch {
-          voiceEngine.status = 'error';
-          renderVoiceDock();
+          voiceEngine.mode = 'speech';
+          playBrowserFemaleSpeech(vCfg, fromUserGesture);
         }
       }
 
       function syncWelcomeVoiceWithRoute() {
         const vCfg = getVoicePayloadConfig();
         if (state.route !== 'public' || !vCfg.enabled) {
+          stopBrowserSpeech();
           if (voiceEngine.audioEl && !voiceEngine.audioEl.paused) {
             voiceEngine.audioEl.pause();
             voiceEngine.status = 'paused';
@@ -4969,7 +5280,7 @@
           return;
         }
         if (!voiceEngine.userDismissed && voiceEngine.loadedKey !== vCfg.key) {
-          loadAndAttemptAutoWelcomeVoice();
+          loadAndAttemptAutoWelcomeVoice(false);
         } else {
           renderVoiceDock();
         }
@@ -5432,6 +5743,9 @@
           const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
           el.addEventListener(eventName, () => {
             state.adminData.draftConfig.customization.sections[el.dataset.secKey] = el.value;
+            if (el.dataset.secKey === 'welcomeVoiceName') {
+              state.adminData.draftConfig.customization.sections.welcomeVoiceGender = 'custom';
+            }
             state.hasUnsavedChanges = true;
           });
         });
@@ -5481,28 +5795,25 @@
           const btn = document.getElementById('btn-ai-preview-voice');
           const draftCfg = state.adminData.draftConfig;
           const sec = draftCfg.customization?.sections || {};
+          const selectedVoice = (sec.welcomeVoiceName === 'Charon' && sec.welcomeVoiceGender !== 'custom')
+            ? 'Kore'
+            : (sec.welcomeVoiceName || 'Kore');
           if (btn) {
             btn.disabled = true;
             btn.innerHTML = `${svgIcon('Volume2', 15)}<span>Generating Audio...</span>`;
           }
           try {
-            const resp = await fetch('/api/voice/welcome', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                brandName: draftCfg.customization?.siteTitle || 'DMS Solution',
-                ownerName: sec.welcomeVoiceOwnerName || draftCfg.personal?.fullName || 'দিল মোহাম্মদ সোহেল',
-                tagline: draftCfg.personal?.shortTagline || '',
-                aboutText: draftCfg.personal?.aboutMe || '',
-                voiceName: sec.welcomeVoiceName || 'Kore',
-                customScript: sec.welcomeVoiceScript || '',
-              }),
+            const blob = await fetchNaturalBengaliAudioBlob({
+              brandName: draftCfg.customization?.siteTitle || 'DMS Solution',
+              ownerName: sec.welcomeVoiceOwnerName || draftCfg.personal?.fullName || 'দিল মোহাম্মদ সোহেল',
+              tagline: draftCfg.personal?.shortTagline || '',
+              aboutText: draftCfg.personal?.aboutMe || '',
+              voiceName: selectedVoice,
+              customScript: sec.welcomeVoiceScript || '',
             });
-            if (!resp.ok) {
-              const errData = await resp.json().catch(() => ({}));
-              throw new Error(errData.error || 'Preview failed.');
+            if (!blob) {
+              throw new Error('Preview audio unavailable.');
             }
-            const blob = await resp.blob();
             const url = URL.createObjectURL(blob);
             if (voiceEngine.previewAudio) {
               voiceEngine.previewAudio.pause();
@@ -5510,9 +5821,15 @@
             voiceEngine.previewAudio = new Audio(url);
             voiceEngine.previewAudio.onended = () => URL.revokeObjectURL(url);
             await voiceEngine.previewAudio.play();
-            showToast('success', 'Playing AI welcome voice preview.');
+            showToast('success', 'Playing original Bengali female welcome voice.');
           } catch (err) {
-            showToast('error', err instanceof Error ? err.message : 'Preview playback failed.');
+            const msg = err instanceof Error ? err.message : 'Preview playback failed.';
+            showToast('error', msg);
+            playBrowserFemaleSpeech({
+              brandName: draftCfg.customization?.siteTitle || 'DMS Solution',
+              ownerName: sec.welcomeVoiceOwnerName || draftCfg.personal?.fullName || 'দিল মোহাম্মদ সোহেল',
+              customScript: sec.welcomeVoiceScript || '',
+            }, true);
           } finally {
             if (btn) {
               btn.disabled = false;

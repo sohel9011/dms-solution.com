@@ -28,6 +28,11 @@ export default defineConfig(() => {
           const rootHtml = path.resolve(__dirname, 'index.html');
           if (fs.existsSync(distDir) && fs.existsSync(rootHtml)) {
             fs.copyFileSync(rootHtml, path.resolve(distDir, 'index.html'));
+            fs.copyFileSync(rootHtml, path.resolve(distDir, '404.html'));
+          }
+          const fbConfig = path.resolve(__dirname, 'firebase-applet-config.json');
+          if (fs.existsSync(distDir) && fs.existsSync(fbConfig)) {
+            fs.copyFileSync(fbConfig, path.resolve(distDir, 'firebase-applet-config.json'));
           }
         },
       },
@@ -38,6 +43,9 @@ export default defineConfig(() => {
       },
     },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
