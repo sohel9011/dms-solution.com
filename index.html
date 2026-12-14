@@ -1278,7 +1278,7 @@
 
     <script type="module">
       let initializeApp;
-      let getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut;
+      let getAuth, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut;
       let collection,
         deleteDoc,
         doc,
@@ -1681,23 +1681,53 @@
       // =========================================================================
       function parseRouteFromLocation() {
         const path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
-        const hash = window.location.hash || '';
-        if (path === '/admin/dashboard' || hash === '#/admin/dashboard') return 'admin_dashboard';
-        if (path === '/admin' || hash === '#/admin') return 'admin_login';
-        if (path === '/start-project' || hash === '#/start-project') return 'start_project';
+        const hash = (window.location.hash || '').replace(/\/+$/, '');
+        const params = new URLSearchParams(window.location.search || '');
+        if (
+          path === '/admin/dashboard' ||
+          path.endsWith('/admin/dashboard') ||
+          hash === '#/admin/dashboard' ||
+          hash === '#admin/dashboard'
+        ) {
+          return 'admin_dashboard';
+        }
+        if (
+          path === '/admin' ||
+          path.endsWith('/admin') ||
+          hash === '#/admin' ||
+          hash === '#admin' ||
+          params.has('admin') ||
+          params.get('route') === 'admin'
+        ) {
+          return 'admin_login';
+        }
+        if (
+          path === '/start-project' ||
+          path.endsWith('/start-project') ||
+          hash === '#/start-project' ||
+          hash === '#start-project'
+        ) {
+          return 'start_project';
+        }
         return 'public';
       }
 
       function navigateTo(path, replace = false) {
         const clean = path.startsWith('/') ? path : `/${path}`;
+        const useHashRouting = window.location.protocol === 'file:' || window.location.pathname.endsWith('.html');
+        const nextUrl = useHashRouting ? (clean === '/' ? '#/' : `#${clean}`) : clean;
         try {
           if (replace) {
-            window.history.replaceState({}, '', clean);
+            window.history.replaceState({}, '', nextUrl);
           } else {
-            window.history.pushState({}, '', clean);
+            window.history.pushState({}, '', nextUrl);
           }
         } catch {
-          // Ignore if history pushState is restricted
+          try {
+            window.location.hash = clean === '/' ? '' : `#${clean}`;
+          } catch {
+            // Ignore restricted history APIs
+          }
         }
         state.route = parseRouteFromLocation();
         window.scrollTo({ top: 0 });
@@ -1711,6 +1741,8 @@
         storage: null,
         firebaseConfig: null,
         firebaseError: '',
+        loginError: '',
+        authSigningIn: false,
         isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
         authReady: false,
         user: null,
@@ -2145,11 +2177,21 @@
         );
       }
 
+      const FALLBACK_FIREBASE_CONFIG = {
+        projectId: 'turing-reducer-k5v9p',
+        appId: '1:692434569438:web:2ec2da1d4a544a60c01a4f',
+        apiKey: 'AIzaSyDP2f62qisSy19OwzqKVsdDsDnhFcqvnSY',
+        authDomain: 'turing-reducer-k5v9p.firebaseapp.com',
+        firestoreDatabaseId: 'ai-studio-18966863-db4e-45ca-be0a-1c69dd489b0f',
+        storageBucket: 'turing-reducer-k5v9p.firebasestorage.app',
+        messagingSenderId: '692434569438',
+      };
+
       async function loadFirebaseConfig() {
         if (window.__DMS_FIREBASE_CONFIG__ && window.__DMS_FIREBASE_CONFIG__.projectId && window.__DMS_FIREBASE_CONFIG__.apiKey) {
           return window.__DMS_FIREBASE_CONFIG__;
         }
-        const candidateUrls = ['/firebase-applet-config.json', './firebase-applet-config.json'];
+        const candidateUrls = ['/firebase-applet-config.json', './firebase-applet-config.json', '../firebase-applet-config.json'];
         for (const url of candidateUrls) {
           try {
             const res = await fetch(url, { cache: 'no-store' });
@@ -2163,118 +2205,150 @@
             // Try next candidate path
           }
         }
+        if (FALLBACK_FIREBASE_CONFIG.projectId && FALLBACK_FIREBASE_CONFIG.apiKey) {
+          return FALLBACK_FIREBASE_CONFIG;
+        }
         throw new Error('Firebase configuration file could not be loaded.');
       }
 
+      let backendInitPromise = null;
+
       async function initBackend() {
-        if (window.__DMS_STATIC_SNAPSHOT__) {
-          const snap = window.__DMS_STATIC_SNAPSHOT__;
-          state.publicData.config = mergeSiteConfig(snap.config);
-          state.publicData.skills = Array.isArray(snap.skills) ? snap.skills : [];
-          state.publicData.services = Array.isArray(snap.services) ? snap.services : [];
-          state.publicData.projects = Array.isArray(snap.projects) ? snap.projects : [];
-          state.publicData.testimonials = Array.isArray(snap.testimonials) ? snap.testimonials : [];
-        }
-
-        try {
-          const [fbCfg, appMod, authMod, fsMod, stMod] = await Promise.all([
-            loadFirebaseConfig(),
-            import('https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js'),
-            import('https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js'),
-            import('https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js'),
-            import('https://www.gstatic.com/firebasejs/11.4.0/firebase-storage.js'),
-          ]);
-          state.firebaseConfig = fbCfg;
-
-          ({ initializeApp } = appMod);
-          ({ getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } = authMod);
-          ({
-            collection,
-            deleteDoc,
-            doc,
-            getDoc,
-            getDocFromServer,
-            getFirestore,
-            initializeFirestore,
-            limit,
-            onSnapshot,
-            orderBy,
-            persistentLocalCache,
-            persistentMultipleTabManager,
-            query,
-            serverTimestamp,
-            setDoc,
-            updateDoc,
-            where,
-          } = fsMod);
-          ({ deleteObject, getDownloadURL, getStorage, ref: storageRef, uploadBytesResumable } = stMod);
-
-          const app = initializeApp(fbCfg);
-          state.auth = getAuth(app);
-          state.storage = getStorage(app);
-
-          // Enable multi-tab offline persistence for Cloud Firestore
-          try {
-            const dbSettings = {
-              localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
-            };
-            state.db = fbCfg.firestoreDatabaseId
-              ? initializeFirestore(app, dbSettings, fbCfg.firestoreDatabaseId)
-              : initializeFirestore(app, dbSettings);
-          } catch {
-            state.db = fbCfg.firestoreDatabaseId
-              ? getFirestore(app, fbCfg.firestoreDatabaseId)
-              : getFirestore(app);
+        if (backendInitPromise) return backendInitPromise;
+        backendInitPromise = (async () => {
+          state.firebaseError = '';
+          if (window.__DMS_STATIC_SNAPSHOT__) {
+            const snap = window.__DMS_STATIC_SNAPSHOT__;
+            state.publicData.config = mergeSiteConfig(snap.config);
+            state.publicData.skills = Array.isArray(snap.skills) ? snap.skills : [];
+            state.publicData.services = Array.isArray(snap.services) ? snap.services : [];
+            state.publicData.projects = Array.isArray(snap.projects) ? snap.projects : [];
+            state.publicData.testimonials = Array.isArray(snap.testimonials) ? snap.testimonials : [];
           }
 
-          startPublicRealtimeListeners();
-
-          // Non-blocking connection health verification
-          getDocFromServer(doc(state.db, 'test', 'connection')).catch((err) => {
-            if (err instanceof Error && err.message.includes('the client is offline')) {
-              console.warn('Offline mode active — serving cached Firestore data until connection restores.');
+          const authSafetyTimer = setTimeout(() => {
+            if (!state.authReady) {
+              state.authReady = true;
+              render(true);
             }
-          });
+          }, 4500);
 
-          onAuthStateChanged(state.auth, async (user) => {
-            state.user = user;
-            if (user && user.emailVerified) {
-              if ((user.email || '').toLowerCase() === PRIMARY_ADMIN_EMAIL) {
-                state.isAdmin = true;
+          try {
+            const [fbCfg, appMod, authMod, fsMod, stMod] = await Promise.all([
+              loadFirebaseConfig(),
+              import('https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js'),
+              import('https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js'),
+              import('https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js'),
+              import('https://www.gstatic.com/firebasejs/11.4.0/firebase-storage.js'),
+            ]);
+            state.firebaseConfig = fbCfg;
+
+            ({ initializeApp } = appMod);
+            ({ getAuth, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut } = authMod);
+            ({
+              collection,
+              deleteDoc,
+              doc,
+              getDoc,
+              getDocFromServer,
+              getFirestore,
+              initializeFirestore,
+              limit,
+              onSnapshot,
+              orderBy,
+              persistentLocalCache,
+              persistentMultipleTabManager,
+              query,
+              serverTimestamp,
+              setDoc,
+              updateDoc,
+              where,
+            } = fsMod);
+            ({ deleteObject, getDownloadURL, getStorage, ref: storageRef, uploadBytesResumable } = stMod);
+
+            const app = initializeApp(fbCfg);
+            state.auth = getAuth(app);
+            state.storage = getStorage(app);
+
+            // Enable multi-tab offline persistence for Cloud Firestore
+            try {
+              const dbSettings = {
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+              };
+              state.db = fbCfg.firestoreDatabaseId
+                ? initializeFirestore(app, dbSettings, fbCfg.firestoreDatabaseId)
+                : initializeFirestore(app, dbSettings);
+            } catch {
+              state.db = fbCfg.firestoreDatabaseId
+                ? getFirestore(app, fbCfg.firestoreDatabaseId)
+                : getFirestore(app);
+            }
+
+            startPublicRealtimeListeners();
+
+            // Complete any pending Google redirect sign-in
+            getRedirectResult(state.auth).catch((err) => {
+              if (err && err.code !== 'auth/no-auth-event') {
+                console.warn('Redirect sign-in note:', err);
+              }
+            });
+
+            // Non-blocking connection health verification
+            getDocFromServer(doc(state.db, 'test', 'connection')).catch((err) => {
+              if (err instanceof Error && err.message.includes('the client is offline')) {
+                console.warn('Offline mode active — serving cached Firestore data until connection restores.');
+              }
+            });
+
+            onAuthStateChanged(state.auth, async (user) => {
+              clearTimeout(authSafetyTimer);
+              state.user = user;
+              state.loginError = '';
+              if (user && user.emailVerified) {
+                if ((user.email || '').toLowerCase() === PRIMARY_ADMIN_EMAIL) {
+                  state.isAdmin = true;
+                } else {
+                  try {
+                    const adminSnap = await Promise.race([
+                      getDoc(doc(state.db, 'admins', user.uid)),
+                      new Promise((_, reject) => setTimeout(() => reject(new Error('Admin lookup timeout')), 5000)),
+                    ]);
+                    state.isAdmin = adminSnap.exists() && adminSnap.data()?.role === 'admin';
+                  } catch {
+                    state.isAdmin = false;
+                  }
+                }
               } else {
-                try {
-                  const adminSnap = await getDoc(doc(state.db, 'admins', user.uid));
-                  state.isAdmin = adminSnap.exists() && adminSnap.data()?.role === 'admin';
-                } catch {
-                  state.isAdmin = false;
+                state.isAdmin = false;
+                state.previewMode = false;
+              }
+              state.authReady = true;
+
+              if (state.isAdmin) {
+                startAdminRealtimeListeners();
+                if (state.route === 'admin_login') {
+                  navigateTo('/admin/dashboard', true);
+                  return;
+                }
+              } else {
+                stopAdminRealtimeListeners();
+                if (state.route === 'admin_dashboard') {
+                  navigateTo('/admin', true);
+                  return;
                 }
               }
-            } else {
-              state.isAdmin = false;
-              state.previewMode = false;
-            }
+              render();
+            });
+          } catch (err) {
+            clearTimeout(authSafetyTimer);
+            console.error('Firebase initialization error:', err);
+            state.firebaseError = err instanceof Error ? err.message : 'Unable to connect to Firebase.';
             state.authReady = true;
-
-            if (state.isAdmin) {
-              startAdminRealtimeListeners();
-              if (state.route === 'admin_login') {
-                navigateTo('/admin/dashboard', true);
-                return;
-              }
-            } else {
-              stopAdminRealtimeListeners();
-              if (state.route === 'admin_dashboard') {
-                navigateTo('/admin', true);
-                return;
-              }
-            }
+            backendInitPromise = null;
             render();
-          });
-        } catch (err) {
-          console.error('Firebase initialization error:', err);
-          state.firebaseError = err instanceof Error ? err.message : 'Unable to connect to Firebase.';
-          state.authReady = true;
-        }
+          }
+        })();
+        return backendInitPromise;
       }
 
       // =========================================================================
@@ -3489,11 +3563,11 @@
 
         html += '</main>';
 
-        // 14. BRIGHT FOOTER (Hidden 4-click admin trigger on copyright mark — no visible button/hint)
+        // 14. BRIGHT FOOTER (Hidden 3-click admin trigger on footer logo & copyright — no visible Admin link)
         html += `<footer style="position:relative;z-index:10;background:linear-gradient(180deg, #f8fefb 0%, #ecfdf5 100%);border-top:1px solid rgba(5, 150, 105, 0.14);padding:44px 0;">
           <div class="container flex flex-wrap items-center justify-between gap-6">
             <div class="flex items-center gap-3">
-              <img src="${escapeHtml(safeLogo)}" alt="${escapeHtml(displayBrand)}" class="brand-logo-img" style="width:48px;height:48px;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
+              <img id="footer-secret-logo" src="${escapeHtml(safeLogo)}" alt="${escapeHtml(displayBrand)}" class="brand-logo-img" style="width:48px;height:48px;user-select:none;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
               <div>
                 <p class="font-display text-lg text-heading" style="font-weight:700;">${escapeHtml(displayBrand)}</p>
                 <p class="text-xs text-muted mt-1">${escapeHtml(customization.siteDescription || 'Turning Ideas Into Digital Solutions.')}</p>
@@ -3703,7 +3777,7 @@
         <footer style="position:relative;z-index:10;background:linear-gradient(180deg, #f8fefb 0%, #ecfdf5 100%);border-top:1px solid rgba(5, 150, 105, 0.14);padding:36px 0;">
           <div class="container flex flex-wrap items-center justify-between gap-6">
             <div class="flex items-center gap-3">
-              <img src="${escapeHtml(safeLogo)}" alt="${escapeHtml(displayBrand)}" class="brand-logo-img" style="width:42px;height:42px;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
+              <img id="footer-secret-logo" src="${escapeHtml(safeLogo)}" alt="${escapeHtml(displayBrand)}" class="brand-logo-img" style="width:42px;height:42px;user-select:none;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
               <p class="font-display text-base text-heading" style="font-weight:700;">${escapeHtml(displayBrand)}</p>
             </div>
             <p id="footer-secret-trigger" class="text-xs text-dim" style="user-select:none;">${escapeHtml(customization.footerCopyright || `© ${new Date().getFullYear()} DMS Solution.`)}</p>
@@ -3752,15 +3826,11 @@
       // 8. ADMIN LOGIN (/admin) & PROTECTED ADMIN DASHBOARD (/admin/dashboard)
       // =========================================================================
       function renderAdminLogin() {
-        if (!state.authReady) {
-          return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;"><p class="text-sm text-muted">Verifying secure session...</p></div>`;
-        }
-
         const loginLogo = resolveSiteLogo(state.publicData.config.customization.logoUrl);
 
         if (state.firebaseError) {
           return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
-            <div class="glass-card p-8" style="max-width:440px;width:100%;display:flex;flex-direction:column;gap:18px;border-color:rgba(225,29,72,0.35);">
+            <div class="glass-card p-8" style="max-width:460px;width:100%;display:flex;flex-direction:column;gap:18px;border-color:rgba(225,29,72,0.35);">
               <div class="flex items-center gap-3">
                 <img src="${escapeHtml(loginLogo)}" alt="DMS Solution" class="brand-logo-img" style="width:52px;height:52px;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
                 <div>
@@ -3769,14 +3839,17 @@
                 </div>
               </div>
               <p class="text-sm text-muted">${escapeHtml(state.firebaseError)}</p>
-              <button type="button" id="btn-back-site" class="btn-secondary" style="width:100%;">${svgIcon('ArrowLeft', 15)}<span>Return to Website</span></button>
+              <div class="flex gap-3">
+                <button type="button" id="btn-retry-firebase" class="btn-primary" style="flex:1;">Retry Connection</button>
+                <button type="button" id="btn-back-site" class="btn-secondary" style="flex:1;">${svgIcon('ArrowLeft', 15)}<span>Return to Website</span></button>
+              </div>
             </div>
           </div>`;
         }
 
         if (state.user && !state.isAdmin) {
           return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
-            <div class="glass-card p-8" style="max-width:440px;width:100%;display:flex;flex-direction:column;gap:18px;border-color:rgba(225,29,72,0.35);">
+            <div class="glass-card p-8" style="max-width:460px;width:100%;display:flex;flex-direction:column;gap:18px;border-color:rgba(225,29,72,0.35);">
               <div class="flex items-center gap-3">
                 <img src="${escapeHtml(loginLogo)}" alt="DMS Solution" class="brand-logo-img" style="width:52px;height:52px;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
                 <div>
@@ -3785,8 +3858,9 @@
                 </div>
               </div>
               <p class="text-sm text-muted">The account <strong style="color:#0f172a;">${escapeHtml(state.user.email)}</strong> does not have administrator privileges for DMS Solution.</p>
+              <p class="text-xs text-dim">Please sign out and sign in with the authorized administrator account (<strong style="color:#0f172a;">${escapeHtml(PRIMARY_ADMIN_EMAIL)}</strong>).</p>
               <div class="flex gap-3">
-                <button type="button" id="btn-signout" class="btn-danger" style="flex:1;">Sign Out</button>
+                <button type="button" id="btn-signout" class="btn-danger" style="flex:1;">Sign Out &amp; Switch Account</button>
                 <button type="button" id="btn-back-site" class="btn-secondary" style="flex:1;">Return to Website</button>
               </div>
             </div>
@@ -3794,7 +3868,7 @@
         }
 
         return `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
-          <div class="glass-card p-8" style="max-width:440px;width:100%;display:flex;flex-direction:column;gap:22px;">
+          <div class="glass-card p-8" style="max-width:460px;width:100%;display:flex;flex-direction:column;gap:20px;">
             <div class="flex items-center gap-4">
               <div style="width:72px;height:72px;border-radius:16px;border:1px solid rgba(5,150,105,0.22);background:#ffffff;padding:6px;flex-shrink:0;box-shadow:0 8px 20px -6px rgba(5,150,105,0.16);">
                 <img src="${escapeHtml(loginLogo)}" alt="DMS Solution" style="width:100%;height:100%;object-fit:contain;display:block;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
@@ -3805,9 +3879,25 @@
               </div>
             </div>
             <p class="text-sm text-muted">Sign in with your authorized administrator Google account to manage your portfolio, projects, media, and client inquiries in real time.</p>
-            <button type="button" id="btn-google-signin" class="btn-primary" style="width:100%;padding:12px 20px;">
-              ${svgIcon('Globe', 16)}<span>Sign in with Google</span>
+            ${
+              state.loginError
+                ? `<div style="padding:12px 14px;border-radius:10px;border:1px solid rgba(225,29,72,0.3);background:rgba(225,29,72,0.06);color:#9f1239;font-size:12px;line-height:1.55;">
+                    <p style="font-weight:600;margin-bottom:4px;">Sign-in Notice</p>
+                    <p>${escapeHtml(state.loginError)}</p>
+                    <div style="margin-top:8px;">
+                      <a href="${escapeHtml(window.location.href)}" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:600;text-decoration:underline;">Open Admin Login in a New Tab</a>
+                    </div>
+                  </div>`
+                : ''
+            }
+            <button type="button" id="btn-google-signin" class="btn-primary" style="width:100%;padding:12px 20px;" ${state.authSigningIn ? 'disabled' : ''}>
+              ${svgIcon('Globe', 16)}<span>${state.authSigningIn ? 'Signing in...' : 'Sign in with Google'}</span>
             </button>
+            ${
+              !state.authReady
+                ? '<p class="text-xs text-dim" style="text-align:center;">Connecting secure authentication service...</p>'
+                : ''
+            }
             <button type="button" id="btn-back-site" class="btn-secondary" style="width:100%;">
               ${svgIcon('ArrowLeft', 15)}<span>Back to Public Portfolio</span>
             </button>
@@ -4802,6 +4892,7 @@
         speechStartedOnce: false,
         userDismissed: false,
         collapsed: false,
+        usingDefaultStaticAudio: false,
         gestureHookAttached: false,
       };
 
@@ -4809,7 +4900,7 @@
         if (vCfg.customScript) return vCfg.customScript;
         const brand = (vCfg.brandName || 'DMS Solution').toLowerCase() === 'dms solution' ? 'ডিএমএস সলিউশন' : vCfg.brandName;
         const owner = vCfg.ownerName || 'দিল মোহাম্মদ সোহেল';
-        return `আসসালামু আলাইকুম ও স্বাগতম ${brand}-এ! আমাদের ডিজিটাল আইটি প্ল্যাটফর্মে আপনাকে আন্তরিক শুভেচ্ছা। আপনারা যারা নিজের ব্যবসার বা প্রতিষ্ঠানের জন্য ভালো মানের আধুনিক ওয়েবসাইট, অ্যান্ড্রয়েড ও আইওএস মোবাইল অ্যাপস, আকর্ষণীয় গেমস, ই-কমার্স প্ল্যাটফর্ম কিংবা যেকোনো ধরনের আইটি ও সফটওয়্যার সলিউশন তৈরি করতে চাচ্ছেন, তাদের জন্য আমরাই সেরা ও বিশ্বস্ত সমাধান। আমরা সম্পূর্ণ গ্যারান্টিসহ শতভাগ মানসম্মত, নিরাপদ ও প্রিমিয়াম সার্ভিস প্রদান করি এবং প্রজেক্ট ডেলিভারির পরও দীর্ঘমেয়াদী টেকনিক্যাল সাপোর্ট নিশ্চিত করি। সারা বাংলাদেশের বিভিন্ন প্রতিষ্ঠানের সাথে আমরা সুনামের সাথে কাজ করছি। এই প্রতিষ্ঠানের কর্ণধার হলেন ${owner}। আজই আপনার প্রজেক্ট শুরু করতে সরাসরি কল অথবা হোয়াটসঅ্যাপ করুন আমাদের নম্বরে: শূন্য এক সাত আট নয়, ছয় তিন সাত, শূন্য দুই নয়। আবারও বলছি, শূন্য এক সাত আট নয়, ছয় তিন সাত, শূন্য দুই নয়। ধন্যবাদ!`;
+        return `আসসালামু আলাইকুম ও স্বাগতম ${brand}-এ! আমাদের ডিজিটাল আইটি প্ল্যাটফর্মে আপনাকে আন্তরিক শুভেচ্ছা। আপনারা যারা নিজের ব্যবসার বা প্রতিষ্ঠানের জন্য ভালো মানের আধুনিক ওয়েবসাইট, অ্যান্ড্রয়েড ও আইওএস মোবাইল অ্যাপস, আকর্ষণীয় গেমস, ই-কমার্স প্ল্যাটফর্ম কিংবা যেকোনো ধরনের আইটি ও সফটওয়্যার সলিউশন তৈরি করতে চাচ্ছেন, তাদের জন্য আমরাই সেরা ও বিশ্বস্ত সমাধান। আমরা সম্পূর্ণ গ্যারান্টিসহ শতভাগ মানসম্মত, নিরাপদ ও প্রিমিয়াম সার্ভিস প্রদান করি এবং প্রজেক্ট ডেলিভারির পরও দীর্ঘমেয়াদী টেকনিক্যাল সাপোর্ট নিশ্চিত করি। সারা বাংলাদেশের বিভিন্ন প্রতিষ্ঠানের সাথে আমরা সুনামের সাথে কাজ করছি। আজই আপনার প্রজেক্ট শুরু করতে সরাসরি কল অথবা হোয়াটসঅ্যাপ করুন আমাদের নম্বরে: শূন্য এক সাত আট নয়, ছয় তিন সাত, শূন্য দুই নয়। সবশেষে আমাদের প্রতিষ্ঠানের কর্ণধারের পরিচয় দিচ্ছি—এই প্রতিষ্ঠানের কর্ণধার হলেন ${owner}। তিনি একজন অত্যন্ত দক্ষ ও খুব অভিজ্ঞ ফুল-স্ট্যাক ডেভেলপার এবং সফটওয়্যার ইঞ্জিনিয়ার, যিনি ওয়েবসাইট, মোবাইল অ্যাপস, গেমস ও পূর্ণাঙ্গ বিজনেস সফটওয়্যার তৈরিতে দীর্ঘদিনের অভিজ্ঞতাসম্পন্ন। তাঁর সরাসরি তত্ত্বাবধানে প্রতিটি প্রজেক্ট যত্ন ও দায়িত্বের সাথে সম্পন্ন করা হয়। যোগাযোগের নম্বরটি আবারও বলছি: শূন্য এক সাত আট নয়, ছয় তিন সাত, শূন্য দুই নয়। ধন্যবাদ!`;
       }
 
       function getVoicePayloadConfig() {
@@ -5175,21 +5266,25 @@
         return null;
       }
 
-      function createInstantAudioElement(srcUrl, vCfg, fromUserGesture) {
+      function createInstantAudioElement(srcUrl, vCfg, fromUserGesture, speedRate = 1.0) {
         if (voiceEngine.audioEl) {
           voiceEngine.audioEl.pause();
         }
         const audio = new Audio(srcUrl);
         audio.preload = 'auto';
+        audio.volume = 1.0;
+        if ('preservesPitch' in audio) audio.preservesPitch = true;
+        audio.playbackRate = speedRate;
         audio.onended = () => {
           voiceEngine.status = 'ready';
           renderVoiceDock();
         };
         audio.onerror = () => {
           if (srcUrl === '/assets/audio/dms-welcome-bn.mp3') {
-            createInstantAudioElement('./assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture);
+            createInstantAudioElement('./assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture, speedRate);
             return;
           }
+          voiceEngine.usingDefaultStaticAudio = false;
           voiceEngine.mode = 'speech';
           playBrowserFemaleSpeech(vCfg, fromUserGesture);
         };
@@ -5200,6 +5295,14 @@
       async function loadAndAttemptAutoWelcomeVoice(fromUserGesture = false) {
         const vCfg = getVoicePayloadConfig();
         if (!vCfg.enabled || voiceEngine.userDismissed || state.route !== 'public') return;
+        const isDefaultStatic = !vCfg.customScript && vCfg.voiceName === 'Kore';
+
+        // Do not interrupt/recreate default audio if Firestore sync updates metadata after load
+        if (isDefaultStatic && voiceEngine.usingDefaultStaticAudio && voiceEngine.audioEl) {
+          voiceEngine.loadedKey = vCfg.key;
+          renderVoiceDock();
+          return;
+        }
         if (voiceEngine.loadedKey === vCfg.key && (voiceEngine.audioEl || voiceEngine.mode === 'speech')) {
           renderVoiceDock();
           return;
@@ -5209,9 +5312,10 @@
         voiceEngine.mode = 'audio';
         voiceEngine.collapsed = false;
 
-        // Instant zero-latency playback path for default Bengali female guide
-        if (!vCfg.customScript && vCfg.voiceName === 'Kore') {
-          const instantAudio = createInstantAudioElement('/assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture);
+        // Instant zero-latency playback path for default Bengali female guide (already sped-up & loudnormed in MP3)
+        if (isDefaultStatic) {
+          voiceEngine.usingDefaultStaticAudio = true;
+          const instantAudio = createInstantAudioElement('/assets/audio/dms-welcome-bn.mp3', vCfg, fromUserGesture, 1.04);
           attachFirstGestureListener();
           voiceEngine.status = 'loading';
           renderVoiceDock();
@@ -5229,6 +5333,7 @@
           return;
         }
 
+        voiceEngine.usingDefaultStaticAudio = false;
         voiceEngine.status = 'loading';
         renderVoiceDock();
 
@@ -5243,7 +5348,7 @@
           }
           voiceEngine.objectUrl = URL.createObjectURL(blob);
 
-          const audio = createInstantAudioElement(voiceEngine.objectUrl, vCfg, fromUserGesture);
+          const audio = createInstantAudioElement(voiceEngine.objectUrl, vCfg, fromUserGesture, 1.18);
 
           if (state.route !== 'public' || voiceEngine.userDismissed) {
             voiceEngine.status = 'ready';
@@ -5276,6 +5381,12 @@
             voiceEngine.status = 'paused';
           }
           detachFirstGestureListener();
+          renderVoiceDock();
+          return;
+        }
+        const isDefaultStatic = !vCfg.customScript && vCfg.voiceName === 'Kore';
+        if (isDefaultStatic && voiceEngine.usingDefaultStaticAudio && voiceEngine.audioEl) {
+          voiceEngine.loadedKey = vCfg.key;
           renderVoiceDock();
           return;
         }
@@ -5328,10 +5439,9 @@
         }
 
         // Responsive desktop CTA visibility
-        const desktopCta = document.querySelector('.desktop-only-cta');
-        if (desktopCta) {
+        document.querySelectorAll('.desktop-only-cta').forEach((desktopCta) => {
           desktopCta.style.display = window.innerWidth >= 768 ? 'inline-flex' : 'none';
-        }
+        });
         if (!skipScrollReset && window.location.hash && state.route === 'public') {
           const targetId = window.location.hash.slice(1);
           const targetEl = targetId ? document.getElementById(targetId) : null;
@@ -5344,18 +5454,17 @@
       let secretTriggerClicks = [];
 
       function bindFooterSecretTrigger() {
-        const secretEl = document.getElementById('footer-secret-trigger');
-        if (secretEl) {
-          secretEl.addEventListener('click', () => {
-            const now = Date.now();
-            secretTriggerClicks = secretTriggerClicks.filter((t) => now - t <= 2500);
-            secretTriggerClicks.push(now);
-            if (secretTriggerClicks.length >= 4) {
-              secretTriggerClicks = [];
-              navigateTo(state.user && state.isAdmin ? '/admin/dashboard' : '/admin');
-            }
-          });
-        }
+        const handleSecretClick = () => {
+          const now = Date.now();
+          secretTriggerClicks = secretTriggerClicks.filter((t) => now - t <= 2500);
+          secretTriggerClicks.push(now);
+          if (secretTriggerClicks.length >= 3) {
+            secretTriggerClicks = [];
+            navigateTo(state.user && state.isAdmin ? '/admin/dashboard' : '/admin');
+          }
+        };
+        document.getElementById('footer-secret-logo')?.addEventListener('click', handleSecretClick);
+        document.getElementById('footer-secret-trigger')?.addEventListener('click', handleSecretClick);
       }
 
       function bindSpaLinks() {
@@ -5607,17 +5716,51 @@
       }
 
       function bindAdminEvents() {
+        document.getElementById('btn-retry-firebase')?.addEventListener('click', () => {
+          backendInitPromise = null;
+          state.firebaseError = '';
+          state.authReady = false;
+          render();
+          initBackend();
+        });
+
         document.getElementById('btn-google-signin')?.addEventListener('click', async () => {
-          if (!state.auth) {
-            showToast('error', 'Authentication service is unavailable.');
-            return;
-          }
+          state.loginError = '';
+          state.authSigningIn = true;
+          render(true);
           try {
+            if (!state.auth) {
+              await initBackend();
+            }
+            if (!state.auth || !GoogleAuthProvider || !signInWithPopup) {
+              throw new Error('Authentication service could not initialize. Please reload or open this page in a new tab.');
+            }
             const provider = new GoogleAuthProvider();
             provider.setCustomParameters({ prompt: 'select_account' });
             await signInWithPopup(state.auth, provider);
           } catch (err) {
-            showToast('error', err instanceof Error ? err.message : 'Sign-in cancelled.');
+            const code = err && typeof err === 'object' && 'code' in err ? String(err.code) : '';
+            if (code === 'auth/popup-blocked' && state.auth && GoogleAuthProvider && signInWithRedirect) {
+              try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                await signInWithRedirect(state.auth, provider);
+                return;
+              } catch (redirErr) {
+                state.loginError = redirErr instanceof Error ? redirErr.message : 'Popup blocked by browser.';
+              }
+            } else if (code === 'auth/unauthorized-domain') {
+              const host = window.location.hostname || 'this domain';
+              state.loginError = `This domain (${host}) is not yet added to Firebase Authorized Domains. Add "${host}" under Firebase Console -> Authentication -> Settings -> Authorized domains, or open in a new tab.`;
+            } else if (code === 'auth/popup-closed-by-user') {
+              state.loginError = 'Sign-in window was closed before completing login. Please try again.';
+            } else {
+              state.loginError = err instanceof Error ? err.message : 'Sign-in could not complete.';
+            }
+            showToast('error', state.loginError);
+          } finally {
+            state.authSigningIn = false;
+            render(true);
           }
         });
 
@@ -5803,24 +5946,39 @@
             btn.innerHTML = `${svgIcon('Volume2', 15)}<span>Generating Audio...</span>`;
           }
           try {
+            if (voiceEngine.previewAudio) {
+              voiceEngine.previewAudio.pause();
+            }
+            const customTxt = (sec.welcomeVoiceScript || '').trim();
+            if (!customTxt && selectedVoice === 'Kore') {
+              const audio = new Audio('/assets/audio/dms-welcome-bn.mp3');
+              audio.volume = 1.0;
+              if ('preservesPitch' in audio) audio.preservesPitch = true;
+              audio.playbackRate = 1.04;
+              voiceEngine.previewAudio = audio;
+              await audio.play();
+              showToast('success', 'Playing original Bengali female welcome voice.');
+              return;
+            }
             const blob = await fetchNaturalBengaliAudioBlob({
               brandName: draftCfg.customization?.siteTitle || 'DMS Solution',
               ownerName: sec.welcomeVoiceOwnerName || draftCfg.personal?.fullName || 'দিল মোহাম্মদ সোহেল',
               tagline: draftCfg.personal?.shortTagline || '',
               aboutText: draftCfg.personal?.aboutMe || '',
               voiceName: selectedVoice,
-              customScript: sec.welcomeVoiceScript || '',
+              customScript: customTxt,
             });
             if (!blob) {
               throw new Error('Preview audio unavailable.');
             }
             const url = URL.createObjectURL(blob);
-            if (voiceEngine.previewAudio) {
-              voiceEngine.previewAudio.pause();
-            }
-            voiceEngine.previewAudio = new Audio(url);
-            voiceEngine.previewAudio.onended = () => URL.revokeObjectURL(url);
-            await voiceEngine.previewAudio.play();
+            const audio = new Audio(url);
+            audio.volume = 1.0;
+            if ('preservesPitch' in audio) audio.preservesPitch = true;
+            audio.playbackRate = 1.18;
+            audio.onended = () => URL.revokeObjectURL(url);
+            voiceEngine.previewAudio = audio;
+            await audio.play();
             showToast('success', 'Playing original Bengali female welcome voice.');
           } catch (err) {
             const msg = err instanceof Error ? err.message : 'Preview playback failed.';
@@ -6344,8 +6502,9 @@
       });
 
       window.addEventListener('resize', () => {
-        const desktopCta = document.querySelector('.desktop-only-cta');
-        if (desktopCta) desktopCta.style.display = window.innerWidth >= 768 ? 'inline-flex' : 'none';
+        document.querySelectorAll('.desktop-only-cta').forEach((desktopCta) => {
+          desktopCta.style.display = window.innerWidth >= 768 ? 'inline-flex' : 'none';
+        });
       });
 
       hydratePublicFromLocalCache();
