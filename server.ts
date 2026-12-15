@@ -228,20 +228,35 @@ if (!fs.existsSync(uploadsDir)) {
 const MIME_EXTENSIONS: Record<string, string> = {
   'image/jpeg': '.jpg',
   'image/jpg': '.jpg',
+  'image/pjpeg': '.jpg',
   'image/png': '.png',
   'image/webp': '.webp',
   'image/gif': '.gif',
   'image/svg+xml': '.svg',
+  'image/bmp': '.bmp',
+  'image/avif': '.avif',
+  'image/heic': '.heic',
+  'image/heif': '.heif',
   'image/x-icon': '.ico',
   'image/vnd.microsoft.icon': '.ico',
 };
+
+const SAFE_IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg', '.bmp', '.avif', '.heic', '.heif', '.ico']);
+
+function resolveUploadExtension(file: Express.Multer.File): string {
+  const byMime = MIME_EXTENSIONS[String(file.mimetype || '').toLowerCase()];
+  if (byMime) return byMime;
+  const origExt = path.extname(file.originalname || '').toLowerCase();
+  if (SAFE_IMAGE_EXTENSIONS.has(origExt)) return origExt === '.jpeg' ? '.jpg' : origExt;
+  return '';
+}
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, uploadsDir);
   },
   filename: (_req, file, cb) => {
-    const ext = MIME_EXTENSIONS[file.mimetype] || '.bin';
+    const ext = resolveUploadExtension(file) || '.png';
     const uniqueName = `${Date.now()}-${crypto.randomUUID()}${ext}`;
     cb(null, uniqueName);
   },
@@ -253,7 +268,7 @@ const upload = multer({
     fileSize: 10 * 1024 * 1024, // 10 MB max
   },
   fileFilter: (_req, file, cb) => {
-    if (!MIME_EXTENSIONS[file.mimetype]) {
+    if (!resolveUploadExtension(file)) {
       cb(new Error('Unsupported image format. Allowed: PNG, JPG, WEBP, GIF, SVG, ICO.'));
       return;
     }
@@ -308,6 +323,8 @@ async function startServer() {
     express.static(uploadsDir, {
       maxAge: '7d',
       setHeaders: (res, filePath) => {
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
         res.setHeader('X-Content-Type-Options', 'nosniff');
         if (path.extname(filePath).toLowerCase() === '.svg') {
           // Prevent active script execution inside standalone SVG loads

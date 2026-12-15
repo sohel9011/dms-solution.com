@@ -471,12 +471,14 @@
         box-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.08);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
+        will-change: transform;
         transition: border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .glass-card:hover {
-        border-color: rgba(16, 185, 129, 0.45);
-        box-shadow: 0 16px 36px -14px rgba(5, 150, 105, 0.16);
+        transform: translateY(-5px) scale(1.015);
+        border-color: rgba(16, 185, 129, 0.48);
+        box-shadow: 0 20px 42px -14px rgba(5, 150, 105, 0.2), 0 8px 18px -10px rgba(15, 23, 42, 0.08);
       }
 
       article.glass-card {
@@ -498,9 +500,319 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
+        .glass-card:hover,
         article.glass-card:hover,
         article.glass-card:hover .safe-img {
           transform: none;
+        }
+      }
+
+      /* Service Showcase Cards */
+      .svc-showcase-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      @media (min-width: 768px) {
+        .svc-showcase-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 26px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .svc-showcase-grid {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 28px;
+        }
+        .svc-showcase-grid.svc-count-2 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .svc-showcase-card {
+        position: relative;
+        border-radius: 22px;
+        border: 1px solid rgba(5, 150, 105, 0.16);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 253, 249, 0.96) 100%);
+        box-shadow: 0 14px 34px -18px rgba(15, 23, 42, 0.12), 0 4px 12px -6px rgba(5, 150, 105, 0.08);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+        will-change: transform;
+      }
+
+      .svc-showcase-card:hover {
+        transform: translateY(-7px);
+        border-color: rgba(16, 185, 129, 0.5);
+        box-shadow: 0 28px 56px -20px rgba(5, 150, 105, 0.26), 0 12px 24px -12px rgba(15, 23, 42, 0.1);
+      }
+
+      .svc-media-stage {
+        position: relative;
+        aspect-ratio: 16 / 10;
+        min-height: 220px;
+        width: 100%;
+        overflow: hidden;
+        background: #064e3b;
+        cursor: pointer;
+      }
+
+      .svc-media-stage .safe-img {
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .svc-showcase-card:hover .svc-media-stage .safe-img {
+        transform: scale(1.065);
+      }
+
+      .svc-media-sheen {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(118deg, transparent 28%, rgba(255, 255, 255, 0.22) 48%, rgba(16, 185, 129, 0.16) 54%, transparent 72%);
+        transform: translateX(-115%);
+        transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .svc-showcase-card:hover .svc-media-sheen {
+        transform: translateX(115%);
+      }
+
+      .svc-media-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(2, 6, 23, 0.06) 0%, rgba(2, 6, 23, 0.02) 42%, rgba(6, 78, 59, 0.82) 100%);
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .svc-arch-canvas {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .svc-theme-0 {
+        background: radial-gradient(circle at 20% 20%, rgba(52, 211, 153, 0.34), transparent 52%), linear-gradient(135deg, #064e3b 0%, #047857 52%, #0f766e 100%);
+      }
+
+      .svc-theme-1 {
+        background: radial-gradient(circle at 80% 18%, rgba(45, 212, 191, 0.32), transparent 52%), linear-gradient(135deg, #0f172a 0%, #065f46 56%, #059669 100%);
+      }
+
+      .svc-theme-2 {
+        background: radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.38), transparent 54%), linear-gradient(135deg, #065f46 0%, #0d9488 54%, #115e59 100%);
+      }
+
+      .svc-arch-medallion {
+        position: relative;
+        z-index: 2;
+        width: 78px;
+        height: 78px;
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        box-shadow: 0 20px 40px -12px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+      }
+
+      .svc-showcase-card:hover .svc-arch-medallion {
+        transform: translateY(-4px) scale(1.07);
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .svc-stage-overlay-top {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      .svc-stage-index {
+        font-family: var(--dms-font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffffff;
+        background: rgba(2, 6, 23, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+        padding: 4px 10px;
+        border-radius: 8px;
+        letter-spacing: 0.04em;
+      }
+
+      .svc-stage-status {
+        font-size: 11px;
+        font-weight: 700;
+        color: #065f46;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid rgba(5, 150, 105, 0.25);
+        padding: 4px 11px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(2, 6, 23, 0.14);
+      }
+
+      .svc-stage-overlay-bottom {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 14px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      .svc-stage-icon-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(10px);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .svc-stage-price-tag {
+        font-family: var(--dms-font-mono);
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+        text-shadow: 0 2px 10px rgba(2, 6, 23, 0.55);
+      }
+
+      .svc-card-body {
+        padding: 24px 24px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+        flex: 1;
+      }
+
+      .svc-deliverables {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .svc-deliverable-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        font-size: 13px;
+        color: #334155;
+        line-height: 1.45;
+      }
+
+      .svc-check-icon {
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        background: #ecfdf5;
+        border: 1px solid rgba(5, 150, 105, 0.25);
+        color: #059669;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .svc-card-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(5, 150, 105, 0.12);
+      }
+
+      .svc-inquire-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 16px;
+        border-radius: 11px;
+        border: none;
+        background: linear-gradient(135deg, #059669, #10b981);
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 8px 18px -6px rgba(5, 150, 105, 0.45);
+        transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        min-height: 40px;
+      }
+
+      .svc-inquire-btn:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+        box-shadow: 0 12px 24px -6px rgba(5, 150, 105, 0.55);
+      }
+
+      .svc-inquire-btn svg {
+        transition: transform 0.22s ease;
+      }
+
+      .svc-inquire-btn:hover svg {
+        transform: translateX(3px);
+      }
+
+      @media (min-width: 1024px) {
+        .svc-showcase-card.svc-card-featured {
+          grid-column: span 2;
+          display: grid;
+          grid-template-columns: 1.06fr 1fr;
+          align-items: stretch;
+        }
+        .svc-showcase-card.svc-card-featured .svc-media-stage {
+          aspect-ratio: auto;
+          min-height: 310px;
+          height: 100%;
+        }
+        .svc-showcase-card.svc-card-featured .svc-card-body {
+          padding: 28px 30px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .svc-showcase-card:hover,
+        .svc-showcase-card:hover .svc-media-stage .safe-img,
+        .svc-showcase-card:hover .svc-arch-medallion {
+          transform: none;
+        }
+        .svc-media-sheen {
+          display: none;
         }
       }
 
@@ -1281,6 +1593,223 @@
         outline-offset: 2px;
       }
 
+      /* Icon Picker Control & Categorized Modal Grid */
+      .icon-picker-control {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 7px 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        background: #ffffff;
+        color: #0f172a;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+        min-height: 46px;
+      }
+
+      .icon-picker-control:hover {
+        border-color: rgba(5, 150, 105, 0.55);
+        background: #f8fefb;
+        box-shadow: 0 4px 14px -6px rgba(5, 150, 105, 0.25);
+      }
+
+      .icon-picker-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        border: 1px solid rgba(5, 150, 105, 0.25);
+        background: #ecfdf5;
+        color: #059669;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .icon-picker-modal-panel {
+        max-width: 960px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .icon-picker-toolbar {
+        padding: 14px 24px;
+        border-bottom: 1px solid var(--dms-border);
+        background: #f8fefb;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .icon-picker-search-row {
+        display: grid;
+        grid-template-columns: 1fr 270px;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .icon-picker-search-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .icon-picker-search-icon {
+        position: absolute;
+        left: 12px;
+        color: #64748b;
+        pointer-events: none;
+        display: inline-flex;
+      }
+
+      .icon-picker-search-wrap .input-ctrl {
+        padding-left: 38px;
+      }
+
+      .icon-picker-cat-strip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: thin;
+      }
+
+      .icon-picker-cat-pill {
+        flex-shrink: 0;
+        padding: 5px 11px;
+        border-radius: 9999px;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        background: #ffffff;
+        color: #475569;
+        font-size: 11.5px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+      }
+
+      .icon-picker-cat-pill:hover {
+        border-color: rgba(5, 150, 105, 0.4);
+        color: #065f46;
+      }
+
+      .icon-picker-cat-pill.active {
+        background: #059669;
+        border-color: #059669;
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      .icon-picker-body {
+        flex: 1;
+        min-height: 240px;
+        max-height: 50vh;
+        overflow-y: auto;
+        padding: 18px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .icon-picker-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+        gap: 10px;
+      }
+
+      .icon-picker-tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 8px;
+        min-height: 86px;
+        border-radius: 12px;
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        background: #ffffff;
+        color: #334155;
+        cursor: pointer;
+        text-align: center;
+        transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .icon-picker-tile:hover {
+        transform: translateY(-2px);
+        border-color: rgba(5, 150, 105, 0.55);
+        background: #f4fbf7;
+        color: #059669;
+        box-shadow: 0 8px 20px -10px rgba(5, 150, 105, 0.35);
+      }
+
+      .icon-picker-tile.selected {
+        border: 2px solid #059669;
+        background: #ecfdf5;
+        color: #065f46;
+        box-shadow: 0 6px 18px -8px rgba(5, 150, 105, 0.45);
+      }
+
+      .icon-picker-tile-check {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        background: #059669;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .icon-picker-name {
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.25;
+        word-break: break-word;
+        color: inherit;
+      }
+
+      .icon-picker-footer {
+        padding: 14px 24px;
+        border-top: 1px solid var(--dms-border);
+        background: #f8fafc;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      @media (max-width: 640px) {
+        .icon-picker-search-row {
+          grid-template-columns: 1fr;
+        }
+        .icon-picker-toolbar,
+        .icon-picker-body,
+        .icon-picker-footer {
+          padding-left: 14px;
+          padding-right: 14px;
+        }
+        .icon-picker-grid {
+          grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+          gap: 8px;
+        }
+        .icon-picker-tile {
+          min-height: 78px;
+          padding: 10px 6px;
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         .animations-on .ambient-orb,
@@ -1404,11 +1933,59 @@
         WRITE: 'write',
       };
 
-      const AVAILABLE_ICONS = [
-        'Code2', 'Globe', 'Layers', 'Database', 'Server', 'Cloud',
-        'Smartphone', 'Layout', 'Palette', 'Cpu', 'Terminal', 'Lock',
-        'Rocket', 'Zap', 'Wrench', 'Sparkles',
+      const ICON_CATEGORIES = [
+        { id: 'programming', label: 'Programming Languages', icons: ['Code', 'Code2', 'Terminal', 'Braces', 'Brackets', 'FileCode', 'Binary', 'Hash', 'Cpu', 'Database', 'GitBranch', 'Bug'] },
+        { id: 'web', label: 'Web Development', icons: ['Globe', 'Globe2', 'Monitor', 'MonitorSmartphone', 'Laptop', 'Smartphone', 'Tablet', 'PanelsTopLeft', 'Layout', 'LayoutDashboard', 'AppWindow', 'CodeXml'] },
+        { id: 'frontend', label: 'Frontend Development', icons: ['Palette', 'Layers', 'Component', 'Blocks', 'Paintbrush', 'Brush', 'Eye', 'MousePointer', 'MousePointerClick', 'SquareCode', 'WandSparkles', 'Accessibility'] },
+        { id: 'backend', label: 'Backend Development', icons: ['Server', 'ServerCog', 'Database', 'HardDrive', 'Network', 'Workflow', 'Cable', 'Plug', 'Router', 'Webhook', 'Cloud', 'CloudCog'] },
+        { id: 'software', label: 'Software & Application Development', icons: ['AppWindow', 'AppWindowMac', 'Smartphone', 'TabletSmartphone', 'Laptop', 'MonitorCog', 'Settings', 'Settings2', 'Cog', 'Puzzle', 'Boxes', 'Package'] },
+        { id: 'database', label: 'Database & Data Management', icons: ['Database', 'Table', 'Table2', 'Sheet', 'Files', 'FileJson', 'FileSpreadsheet', 'HardDrive', 'Archive', 'Search', 'Filter', 'ChartBar'] },
+        { id: 'security', label: 'Cybersecurity & Privacy', icons: ['Shield', 'ShieldCheck', 'ShieldAlert', 'ShieldEllipsis', 'Lock', 'LockKeyhole', 'Unlock', 'Key', 'KeyRound', 'Fingerprint', 'ScanFace', 'ScanEye', 'Eye', 'EyeOff', 'UserRoundCheck'] },
+        { id: 'cloud', label: 'Cloud & Hosting', icons: ['Cloud', 'CloudUpload', 'CloudDownload', 'CloudCog', 'CloudCheck', 'Server', 'ServerCog', 'HardDrive', 'Database', 'Globe', 'Network', 'Rocket'] },
+        { id: 'networking', label: 'Networking & Internet', icons: ['Wifi', 'WifiHigh', 'Router', 'Network', 'Radio', 'Antenna', 'Globe', 'Globe2', 'Cable', 'EthernetPort', 'Signal', 'Share2'] },
+        { id: 'ai', label: 'AI & Machine Learning', icons: ['Bot', 'Brain', 'BrainCircuit', 'Sparkles', 'WandSparkles', 'Cpu', 'CircuitBoard', 'ScanSearch', 'MessageSquare', 'Workflow', 'Binary', 'Lightbulb'] },
+        { id: 'design', label: 'UI/UX & Graphic Design', icons: ['Palette', 'Layers', 'Component', 'Figma', 'PenTool', 'Pencil', 'Brush', 'Paintbrush', 'Shapes', 'Frame', 'Crop', 'Ruler', 'Layout', 'Grid2X2'] },
+        { id: 'ecommerce', label: 'E-commerce & Digital Business', icons: ['ShoppingCart', 'ShoppingBag', 'Store', 'Package', 'Boxes', 'CreditCard', 'Wallet', 'Receipt', 'BadgeDollarSign', 'Truck', 'Tags', 'Barcode'] },
+        { id: 'marketing', label: 'Digital Marketing & SEO', icons: ['Megaphone', 'TrendingUp', 'ChartNoAxesCombined', 'BarChart', 'MousePointerClick', 'Target', 'Search', 'Globe', 'Mail', 'Share2', 'MessageCircle', 'Users'] },
+        { id: 'social', label: 'Communication & Social Media', icons: ['Mail', 'MailOpen', 'MessageCircle', 'MessageSquare', 'MessagesSquare', 'Phone', 'PhoneCall', 'Video', 'Camera', 'Instagram', 'Facebook', 'Youtube', 'Linkedin', 'Send'] },
+        { id: 'support', label: 'IT Support & Maintenance', icons: ['Wrench', 'Hammer', 'Settings', 'Settings2', 'LifeBuoy', 'Headset', 'CircleHelp', 'RefreshCw', 'RotateCw', 'Activity', 'ClipboardCheck', 'MonitorCheck'] },
+        { id: 'management', label: 'Project Management & Workflow', icons: ['Folder', 'FolderOpen', 'Files', 'ClipboardList', 'ListChecks', 'CheckCircle', 'Calendar', 'Clock', 'Kanban', 'Workflow', 'GitBranch', 'GitMerge', 'Milestone'] },
+        { id: 'gaming', label: 'Gaming & Entertainment Technology', icons: ['Gamepad2', 'Gamepad', 'Joystick', 'MonitorPlay', 'Play', 'Puzzle', 'Trophy', 'Swords', 'Target', 'Zap', 'Rocket', 'Headphones'] },
+        { id: 'files', label: 'Documents & File Types', icons: ['File', 'Files', 'FileText', 'FileCode', 'FileJson', 'FileImage', 'FileVideo', 'FileAudio', 'FileSpreadsheet', 'FileArchive', 'Folder', 'FolderOpen'] },
+        { id: 'business', label: 'Business & Professional Services', icons: ['BriefcaseBusiness', 'Building2', 'Store', 'Users', 'UserRound', 'Handshake', 'Award', 'BadgeCheck', 'ChartLine', 'Presentation', 'Calculator', 'Receipt'] },
+        { id: 'general', label: 'General Technology', icons: ['Zap', 'Rocket', 'Lightbulb', 'Sparkles', 'Cpu', 'CircuitBoard', 'Microchip', 'Radio', 'Satellite', 'Power', 'Battery', 'Monitor', 'Laptop', 'Smartphone'] },
+        { id: 'core', label: 'Core & Portfolio Essentials', icons: ['Briefcase', 'GraduationCap', 'MapPin', 'Github', 'ExternalLink', 'ArrowRight', 'ArrowLeft', 'Check', 'Plus', 'Edit2', 'Trash2', 'Upload', 'Download', 'Save', 'Copy', 'RotateCcw', 'Menu', 'X', 'Volume2', 'VolumeX', 'Pause', 'LogOut'] },
       ];
+
+      const AVAILABLE_ICONS = Array.from(new Set(ICON_CATEGORIES.flatMap((c) => c.icons)));
+
+      const DEFAULT_SECTION_ICONS = {
+        about: 'UserRound',
+        aboutLocation: 'MapPin',
+        aboutExperience: 'Briefcase',
+        aboutEmail: 'Mail',
+        aboutAvailability: 'Clock',
+        introduction: 'Sparkles',
+        mission: 'Target',
+        vision: 'Lightbulb',
+        skills: 'Cpu',
+        services: 'Layers',
+        featuredProjects: 'Rocket',
+        portfolioGallery: 'FolderOpen',
+        experience: 'Briefcase',
+        education: 'GraduationCap',
+        certifications: 'Award',
+        workingProcess: 'Workflow',
+        achievements: 'Trophy',
+        testimonials: 'MessagesSquare',
+        contact: 'MessageSquare',
+        contactEmail: 'Mail',
+        contactPhone: 'Phone',
+        contactWhatsapp: 'Send',
+        contactAddress: 'MapPin',
+        contactHours: 'Clock',
+        socials: 'Share2',
+      };
 
       function createEmptySiteConfig() {
         return {
@@ -1495,6 +2072,8 @@
               welcomeVoiceName: 'Kore',
               welcomeVoiceGender: 'female',
               welcomeVoiceScript: '',
+              sectionIcons: { ...DEFAULT_SECTION_ICONS },
+              projectIcons: {},
             },
           },
           seo: {
@@ -1541,11 +2120,16 @@
       function sanitizeImageUrl(raw) {
         const trimmed = String(raw || '').trim();
         if (!trimmed) return '';
-        if (trimmed.startsWith('/uploads/') || trimmed.startsWith('/src/assets/') || trimmed.startsWith('./src/assets/')) {
+        if (
+          trimmed.startsWith('/uploads/') ||
+          trimmed.startsWith('./uploads/') ||
+          trimmed.startsWith('/src/assets/') ||
+          trimmed.startsWith('./src/assets/')
+        ) {
           return trimmed;
         }
-        if (/^data:image\/(png|jpeg|jpg|webp|gif|x-icon);base64,[a-zA-Z0-9+/=]+$/i.test(trimmed)) {
-          return trimmed;
+        if (/^data:image\/(png|jpeg|jpg|webp|gif|x-icon|vnd\.microsoft\.icon);base64,[a-zA-Z0-9+/=\s]+$/i.test(trimmed)) {
+          return trimmed.replace(/\s+/g, '');
         }
         try {
           const parsed = new URL(trimmed);
@@ -1586,6 +2170,17 @@
             sections: {
               ...empty.customization.sections,
               ...(raw.customization?.sections || {}),
+              sectionIcons: {
+                ...DEFAULT_SECTION_ICONS,
+                ...(raw.customization?.sections?.sectionIcons && typeof raw.customization.sections.sectionIcons === 'object'
+                  ? raw.customization.sections.sectionIcons
+                  : {}),
+              },
+              projectIcons: {
+                ...(raw.customization?.sections?.projectIcons && typeof raw.customization.sections.projectIcons === 'object'
+                  ? raw.customization.sections.projectIcons
+                  : {}),
+              },
             },
           },
           seo: { ...empty.seo, ...(raw.seo || {}) },
@@ -1676,59 +2271,465 @@
       }
 
       // =========================================================================
-      // 3. CRISP INLINE SVG ICON SYSTEM
+      // 3. CRISP INLINE SVG ICON SYSTEM (206+ IT, TECH & BUSINESS ICONS)
       // =========================================================================
+      const ICON_PATHS = {
+        Code2: '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
+        Globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+        Layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+        Database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+        Server: '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
+        Cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+        Smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+        Layout: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
+        Palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+        Cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
+        Terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
+        Lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        Rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>',
+        Zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+        Wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+        Sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
+        ArrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+        ArrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+        ExternalLink: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+        Github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
+        Mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+        Phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+        MapPin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+        Clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        Briefcase: '<rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+        GraduationCap: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+        Award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+        Send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+        Menu: '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+        X: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        Plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        Trash2: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+        Edit2: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+        Eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+        EyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+        Upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+        Save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+        Download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+        Check: '<polyline points="20 6 9 17 4 12"/>',
+        Copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+        RotateCcw: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+        LogOut: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+        Volume2: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+        VolumeX: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
+        Play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+        Pause: '<rect width="4" height="16" x="6" y="4"/><rect width="4" height="16" x="14" y="4"/>',
+        Code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+        Braces: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
+        Brackets: '<path d="M16 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3"/><path d="M8 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h3"/>',
+        FileCode: '<path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/>',
+        Binary: '<rect x="14" y="14" width="4" height="6" rx="2"/><rect x="6" y="4" width="4" height="6" rx="2"/><path d="M6 20h4"/><path d="M14 10h4"/><path d="M6 14h2v6"/><path d="M14 4h2v6"/>',
+        Hash: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+        GitBranch: '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+        Bug: '<path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/>',
+        Globe2: '<path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"/><path d="M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17"/><path d="M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"/><circle cx="12" cy="12" r="10"/>',
+        Monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+        MonitorSmartphone: '<path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-3.96 3.15"/><path d="M7 19h5"/><rect width="6" height="10" x="16" y="12" rx="2"/>',
+        Laptop: '<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/>',
+        Tablet: '<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><line x1="12" x2="12.01" y1="18" y2="18"/>',
+        PanelsTopLeft: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
+        LayoutDashboard: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+        AppWindow: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
+        CodeXml: '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
+        Component: '<path d="M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"/><path d="M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z"/><path d="M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z"/><path d="M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z"/>',
+        Blocks: '<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>',
+        Paintbrush: '<path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/>',
+        Brush: '<path d="m11 10 3 3"/><path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z"/><path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031"/>',
+        MousePointer: '<path d="M12.586 12.586 19 19"/><path d="M3.688 3.037a.497.497 0 0 0-.651.651l6.5 15.999a.501.501 0 0 0 .947-.062l1.569-6.083a2 2 0 0 1 1.448-1.479l6.124-1.579a.5.5 0 0 0 .063-.947z"/>',
+        MousePointerClick: '<path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>',
+        SquareCode: '<path d="m10 9-3 3 3 3"/><path d="m14 15 3-3-3-3"/><rect x="3" y="3" width="18" height="18" rx="2"/>',
+        WandSparkles: '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>',
+        Accessibility: '<circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/>',
+        ServerCog: '<path d="m10.852 14.772-.383.923"/><path d="M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923"/><path d="m13.148 9.228.383-.923"/><path d="m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544"/><path d="m14.772 10.852.923-.383"/><path d="m14.772 13.148.923.383"/><path d="M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5"/><path d="M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5"/><path d="M6 18h.01"/><path d="M6 6h.01"/><path d="m9.228 10.852-.923-.383"/><path d="m9.228 13.148-.923.383"/>',
+        HardDrive: '<line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>',
+        Network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+        Workflow: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+        Cable: '<path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z"/><path d="M17 21v-2"/><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10"/><path d="M21 21v-2"/><path d="M3 5V3"/><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z"/><path d="M7 5V3"/>',
+        Plug: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+        Router: '<rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6.01 18H6"/><path d="M10.01 18H10"/><path d="M15 10v4"/><path d="M17.84 7.17a4 4 0 0 0-5.66 0"/><path d="M20.66 4.34a8 8 0 0 0-11.31 0"/>',
+        Webhook: '<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>',
+        CloudCog: '<path d="m10.852 19.772-.383.924"/><path d="m13.148 14.228.383-.923"/><path d="M13.148 19.772a3 3 0 1 0-2.296-5.544l-.383-.923"/><path d="m13.53 20.696-.382-.924a3 3 0 1 1-2.296-5.544"/><path d="m14.772 15.852.923-.383"/><path d="m14.772 18.148.923.383"/><path d="M4.2 15.1a7 7 0 1 1 9.93-9.858A7 7 0 0 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.2"/><path d="m9.228 15.852-.923-.383"/><path d="m9.228 18.148-.923.383"/>',
+        AppWindowMac: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/>',
+        TabletSmartphone: '<rect width="10" height="14" x="3" y="8" rx="2"/><path d="M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-2.4"/><path d="M8 18h.01"/>',
+        MonitorCog: '<path d="M12 17v4"/><path d="m14.305 7.53.923-.382"/><path d="m15.228 4.852-.923-.383"/><path d="m16.852 3.228-.383-.924"/><path d="m16.852 8.772-.383.923"/><path d="m19.148 3.228.383-.924"/><path d="m19.53 9.696-.382-.924"/><path d="m20.772 4.852.924-.383"/><path d="m20.772 7.148.924.383"/><path d="M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="M8 21h8"/><circle cx="18" cy="6" r="3"/>',
+        Settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+        Settings2: '<path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+        Cog: '<path d="M11 10.27 7 3.34"/><path d="m11 13.73-4 6.93"/><path d="M12 22v-2"/><path d="M12 2v2"/><path d="M14 12h8"/><path d="m17 20.66-1-1.73"/><path d="m17 3.34-1 1.73"/><path d="M2 12h2"/><path d="m20.66 17-1.73-1"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m3.34 7 1.73 1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8"/>',
+        Puzzle: '<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/>',
+        Boxes: '<path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/>',
+        Package: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
+        Table: '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
+        Table2: '<path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>',
+        Sheet: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="3" x2="21" y1="15" y2="15"/><line x1="9" x2="9" y1="9" y2="21"/><line x1="15" x2="15" y1="9" y2="21"/>',
+        Files: '<path d="M15 2a2 2 0 0 1 1.414.586l4 4A2 2 0 0 1 21 8v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M15 2v4a2 2 0 0 0 2 2h4"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/>',
+        FileJson: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/>',
+        FileSpreadsheet: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+        Archive: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+        Search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+        Filter: '<path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/>',
+        ChartBar: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16h8"/><path d="M7 11h12"/><path d="M7 6h3"/>',
+        Shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+        ShieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+        ShieldAlert: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+        ShieldEllipsis: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/>',
+        LockKeyhole: '<circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>',
+        Unlock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+        Key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+        KeyRound: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+        Fingerprint: '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>',
+        ScanFace: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',
+        ScanEye: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/>',
+        UserRoundCheck: '<path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/>',
+        CloudUpload: '<path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/>',
+        CloudDownload: '<path d="M12 13v8l-4-4"/><path d="m12 21 4-4"/><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/>',
+        CloudCheck: '<path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/>',
+        Wifi: '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/>',
+        WifiHigh: '<path d="M12 20h.01"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/>',
+        Radio: '<path d="M16.247 7.761a6 6 0 0 1 0 8.478"/><path d="M19.075 4.933a10 10 0 0 1 0 14.134"/><path d="M4.925 19.067a10 10 0 0 1 0-14.134"/><path d="M7.753 16.239a6 6 0 0 1 0-8.478"/><circle cx="12" cy="12" r="2"/>',
+        Antenna: '<path d="M2 12 7 2"/><path d="m7 12 5-10"/><path d="m12 12 5-10"/><path d="m17 12 5-10"/><path d="M4.5 7h15"/><path d="M12 16v6"/>',
+        EthernetPort: '<path d="m15 20 3-3h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2l3 3z"/><path d="M6 8v1"/><path d="M10 8v1"/><path d="M14 8v1"/><path d="M18 8v1"/>',
+        Signal: '<path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/>',
+        Share2: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+        Bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+        Brain: '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/>',
+        BrainCircuit: '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M9 13a4.5 4.5 0 0 0 3-4"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M12 13h4"/><path d="M12 18h6a2 2 0 0 1 2 2v1"/><path d="M12 8h8"/><path d="M16 8V5a2 2 0 0 1 2-2"/><circle cx="16" cy="13" r=".5"/><circle cx="18" cy="3" r=".5"/><circle cx="20" cy="21" r=".5"/><circle cx="20" cy="8" r=".5"/>',
+        CircuitBoard: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M11 9h4a2 2 0 0 0 2-2V3"/><circle cx="9" cy="9" r="2"/><path d="M7 21v-4a2 2 0 0 1 2-2h4"/><circle cx="15" cy="15" r="2"/>',
+        ScanSearch: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/>',
+        MessageSquare: '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+        Lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+        Figma: '<path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"/><path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"/><path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"/><path d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"/><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"/>',
+        PenTool: '<path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/>',
+        Pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+        Shapes: '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/>',
+        Frame: '<line x1="22" x2="2" y1="6" y2="6"/><line x1="22" x2="2" y1="18" y2="18"/><line x1="6" x2="6" y1="2" y2="22"/><line x1="18" x2="18" y1="2" y2="22"/>',
+        Crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
+        Ruler: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+        Grid2X2: '<path d="M12 3v18"/><path d="M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/>',
+        ShoppingCart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+        ShoppingBag: '<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>',
+        Store: '<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+        CreditCard: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+        Wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+        Receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+        BadgeDollarSign: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>',
+        Truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+        Tags: '<path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z"/><path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/>',
+        Barcode: '<path d="M3 5v14"/><path d="M8 5v14"/><path d="M12 5v14"/><path d="M17 5v14"/><path d="M21 5v14"/>',
+        Megaphone: '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/>',
+        TrendingUp: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+        ChartNoAxesCombined: '<path d="M12 16v5"/><path d="M16 14v7"/><path d="M20 10v11"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18v3"/><path d="M8 14v7"/>',
+        BarChart: '<path d="M5 21v-6"/><path d="M12 21V9"/><path d="M19 21V3"/>',
+        Target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+        MessageCircle: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+        Users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+        MailOpen: '<path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>',
+        MessagesSquare: '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/>',
+        PhoneCall: '<path d="M13 2a9 9 0 0 1 9 9"/><path d="M13 6a5 5 0 0 1 5 5"/><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
+        Video: '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+        Camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+        Instagram: '<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>',
+        Facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+        Youtube: '<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',
+        Linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
+        Hammer: '<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+        LifeBuoy: '<circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/>',
+        Headset: '<path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/>',
+        CircleHelp: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+        RefreshCw: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+        RotateCw: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+        Activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+        ClipboardCheck: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+        MonitorCheck: '<path d="m9 10 2 2 4-4"/><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/>',
+        Folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+        FolderOpen: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+        ClipboardList: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+        ListChecks: '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+        CheckCircle: '<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
+        Calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+        Kanban: '<path d="M5 3v14"/><path d="M12 3v8"/><path d="M19 3v18"/>',
+        GitMerge: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
+        Milestone: '<path d="M12 13v8"/><path d="M12 3v3"/><path d="M4 6a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h13a2 2 0 0 0 1.152-.365l3.424-2.317a1 1 0 0 0 0-1.635l-3.424-2.318A2 2 0 0 0 17 6z"/>',
+        Gamepad2: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+        Gamepad: '<line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/>',
+        Joystick: '<path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2Z"/><path d="M6 15v-2"/><path d="M12 15V9"/><circle cx="12" cy="6" r="3"/>',
+        MonitorPlay: '<path d="M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z"/><path d="M12 17v4"/><path d="M8 21h8"/><rect x="2" y="3" width="20" height="14" rx="2"/>',
+        Trophy: '<path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/>',
+        Swords: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/>',
+        Headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+        File: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+        FileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+        FileImage: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="10" cy="12" r="2"/><path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22"/>',
+        FileVideo: '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M15.033 13.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56v-4.704a.645.645 0 0 1 .967-.56z"/>',
+        FileAudio: '<path d="M17.5 22h.5a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M2 19a2 2 0 1 1 4 0v1a2 2 0 1 1-4 0v-4a6 6 0 0 1 12 0v4a2 2 0 1 1-4 0v-1a2 2 0 1 1 4 0"/>',
+        FileArchive: '<path d="M10 12v-1"/><path d="M10 18v-2"/><path d="M10 7V6"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 .274 1.01"/><circle cx="10" cy="20" r="2"/>',
+        BriefcaseBusiness: '<path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+        Building2: '<path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>',
+        UserRound: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+        Handshake: '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+        BadgeCheck: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
+        ChartLine: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+        Presentation: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+        Calculator: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+        Microchip: '<path d="M18 12h2"/><path d="M18 16h2"/><path d="M18 20h2"/><path d="M18 4h2"/><path d="M18 8h2"/><path d="M4 12h2"/><path d="M4 16h2"/><path d="M4 20h2"/><path d="M4 4h2"/><path d="M4 8h2"/><path d="M8 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-1.5c-.276 0-.494.227-.562.495a2 2 0 0 1-3.876 0C9.994 2.227 9.776 2 9.5 2z"/>',
+        Satellite: '<path d="m13.5 6.5-3.148-3.148a1.205 1.205 0 0 0-1.704 0L6.352 5.648a1.205 1.205 0 0 0 0 1.704L9.5 10.5"/><path d="M16.5 7.5 19 5"/><path d="m17.5 10.5 3.148 3.148a1.205 1.205 0 0 1 0 1.704l-2.296 2.296a1.205 1.205 0 0 1-1.704 0L13.5 14.5"/><path d="M9 21a6 6 0 0 0-6-6"/><path d="M9.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l4.296-4.296a1.205 1.205 0 0 0 0-1.704l-2.296-2.296a1.205 1.205 0 0 0-1.704 0z"/>',
+        Power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
+        Battery: '<path d="M 22 14 L 22 10"/><rect x="2" y="6" width="16" height="12" rx="2"/>',
+      };
+
+      const ICON_PATHS_LOWER = Object.keys(ICON_PATHS).reduce((acc, k) => {
+        acc[k.toLowerCase()] = k;
+        return acc;
+      }, {});
+
+      function rebuildIconLowerIndex() {
+        Object.keys(ICON_PATHS).forEach((k) => {
+          ICON_PATHS_LOWER[k.toLowerCase()] = k;
+        });
+      }
+
+      function resolveValidIconName(name, fallback = 'Code2') {
+        const cleanFallback = ICON_PATHS[fallback] ? fallback : 'Code2';
+        const raw = String(name || '').trim();
+        if (!raw) return cleanFallback;
+        if (ICON_PATHS[raw]) return raw;
+        const ci = ICON_PATHS_LOWER[raw.toLowerCase()];
+        return ci && ICON_PATHS[ci] ? ci : cleanFallback;
+      }
+
+      function getIconPrimaryCategory(iconName) {
+        const resolved = resolveValidIconName(iconName);
+        const cat = ICON_CATEGORIES.find((c) => c.icons.includes(resolved));
+        return cat ? cat.label : 'General Technology';
+      }
+
       function svgIcon(name, size = 18) {
         const common = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
-        const paths = {
-          Code2: '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>',
-          Globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
-          Layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
-          Database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
-          Server: '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
-          Cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
-          Smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
-          Layout: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
-          Palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
-          Cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
-          Terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
-          Lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-          Rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>',
-          Zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
-          Wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-          Sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
-          ArrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-          ArrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
-          ExternalLink: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-          Github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
-          Mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
-          Phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
-          MapPin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-          Clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-          Briefcase: '<rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
-          GraduationCap: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
-          Award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
-          Send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
-          Menu: '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
-          X: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-          Plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
-          Trash2: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
-          Edit2: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
-          Eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
-          EyeOff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
-          Upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
-          Save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
-          Download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
-          Check: '<polyline points="20 6 9 17 4 12"/>',
-          Copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
-          RotateCcw: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-          LogOut: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
-          Volume2: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
-          VolumeX: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
-          Play: '<polygon points="6 3 20 12 6 21 6 3"/>',
-          Pause: '<rect width="4" height="16" x="6" y="4"/><rect width="4" height="16" x="14" y="4"/>',
+        const resolved = resolveValidIconName(name, 'Code2');
+        return `<svg ${common}>${ICON_PATHS[resolved] || ICON_PATHS.Code2}</svg>`;
+      }
+
+      function renderIconPickerControl({ inputId, label, value, defaultIcon = 'Code2', inputClass = '', dataAttrs = '', subtitle = '' }) {
+        const safeIcon = resolveValidIconName(value, defaultIcon);
+        const catLabel = subtitle || getIconPrimaryCategory(safeIcon);
+        return `<div>
+          ${label ? `<label class="field-label">${escapeHtml(label)}</label>` : ''}
+          <input type="hidden" id="${escapeHtml(inputId)}" class="${escapeHtml(inputClass)}" value="${escapeHtml(safeIcon)}" ${dataAttrs} />
+          <button type="button" class="icon-picker-control btn-open-icon-picker" data-target-input="${escapeHtml(inputId)}" data-default-icon="${escapeHtml(defaultIcon)}" data-title="${escapeHtml(label || 'Choose Icon')}">
+            <span class="flex items-center gap-3" style="min-width:0;">
+              <span class="icon-picker-badge" data-preview-for="${escapeHtml(inputId)}">${svgIcon(safeIcon, 18)}</span>
+              <span style="min-width:0;display:flex;flex-direction:column;">
+                <span class="text-sm text-heading truncate" style="font-weight:600;" data-name-for="${escapeHtml(inputId)}">${escapeHtml(safeIcon)}</span>
+                <span class="text-xs text-dim truncate" data-cat-for="${escapeHtml(inputId)}">${escapeHtml(catLabel)}</span>
+              </span>
+            </span>
+            <span class="btn-secondary" style="padding:5px 10px;font-size:11.5px;pointer-events:none;flex-shrink:0;">Browse</span>
+          </button>
+        </div>`;
+      }
+
+      function syncIconPickerPreviewDom(inputId, iconName) {
+        const resolved = resolveValidIconName(iconName, 'Code2');
+        const inputEl = document.getElementById(inputId);
+        if (inputEl) inputEl.value = resolved;
+        const badgeEl = document.querySelector(`[data-preview-for="${inputId}"]`);
+        if (badgeEl) badgeEl.innerHTML = svgIcon(resolved, 18);
+        const nameEl = document.querySelector(`[data-name-for="${inputId}"]`);
+        if (nameEl) nameEl.textContent = resolved;
+        const catEl = document.querySelector(`[data-cat-for="${inputId}"]`);
+        if (catEl && !catEl.dataset.lockedSubtitle) catEl.textContent = getIconPrimaryCategory(resolved);
+      }
+
+      function openIconPickerModal({ title = 'Select an Icon', currentIcon = 'Code2', defaultIcon = 'Code2', onSelect }) {
+        const root = document.getElementById('modal-root');
+        if (!root) return;
+        const safeDefault = resolveValidIconName(defaultIcon, 'Code2');
+        let selected = resolveValidIconName(currentIcon, safeDefault);
+        let activeCategory = 'all';
+        let searchQuery = '';
+
+        root.innerHTML = `<div id="ip-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+          <div class="modal-panel icon-picker-modal-panel">
+            <div class="flex items-center justify-between gap-4 p-6" style="padding:18px 24px;border-bottom:1px solid var(--dms-border);">
+              <div>
+                <p class="kicker">IT &amp; Digital Icon Library (${AVAILABLE_ICONS.length} Icons)</p>
+                <h2 class="text-xl text-heading mt-1" style="font-weight:700;">${escapeHtml(title)}</h2>
+              </div>
+              <button type="button" id="ip-close-btn" class="btn-secondary" style="padding:8px;" aria-label="Close icon picker">${svgIcon('X', 18)}</button>
+            </div>
+            <div class="icon-picker-toolbar">
+              <div class="icon-picker-search-row">
+                <div class="icon-picker-search-wrap">
+                  <span class="icon-picker-search-icon">${svgIcon('Search', 16)}</span>
+                  <input id="ip-search-input" type="search" class="input-ctrl" placeholder="Search icons..." autocomplete="off" />
+                </div>
+                <select id="ip-cat-select" class="select-ctrl" aria-label="Filter icons by category">
+                  <option value="all">All Categories (${AVAILABLE_ICONS.length})</option>
+                  ${ICON_CATEGORIES.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)} (${c.icons.length})</option>`).join('')}
+                </select>
+              </div>
+              <div class="icon-picker-cat-strip" role="tablist" aria-label="Icon categories">
+                <button type="button" class="icon-picker-cat-pill active" data-ip-cat="all">All (${AVAILABLE_ICONS.length})</button>
+                ${ICON_CATEGORIES.map((c) => `<button type="button" class="icon-picker-cat-pill" data-ip-cat="${escapeHtml(c.id)}">${escapeHtml(c.label)}</button>`).join('')}
+              </div>
+            </div>
+            <div id="ip-grid-body" class="icon-picker-body"></div>
+            <div class="icon-picker-footer">
+              <div id="ip-footer-preview" class="flex items-center gap-3" style="min-width:0;"></div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${safeDefault ? `<button type="button" id="ip-reset-default" class="btn-secondary" style="padding:8px 12px;font-size:12px;">Default (${escapeHtml(safeDefault)})</button>` : ''}
+                <button type="button" id="ip-cancel-btn" class="btn-secondary" style="padding:8px 14px;">Cancel</button>
+                <button type="button" id="ip-apply-btn" class="btn-primary" style="padding:8px 16px;">${svgIcon('Check', 15)}<span>Use Icon</span></button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+        const renderBodyAndPreview = () => {
+          const bodyEl = document.getElementById('ip-grid-body');
+          const previewEl = document.getElementById('ip-footer-preview');
+          if (!bodyEl || !previewEl) return;
+
+          const q = searchQuery.trim().toLowerCase();
+          const renderTiles = (iconNames) => iconNames
+            .map((ic) => {
+              const valid = resolveValidIconName(ic, 'Code2');
+              const isSel = valid === selected;
+              return `<button type="button" class="icon-picker-tile ${isSel ? 'selected' : ''}" data-icon-pick="${escapeHtml(valid)}" title="${escapeHtml(valid)}">
+                ${isSel ? `<span class="icon-picker-tile-check">${svgIcon('Check', 10)}</span>` : ''}
+                <span>${svgIcon(valid, 22)}</span>
+                <span class="icon-picker-name">${escapeHtml(valid)}</span>
+              </button>`;
+            })
+            .join('');
+
+          if (activeCategory === 'all' && !q) {
+            bodyEl.innerHTML = ICON_CATEGORIES
+              .map(
+                (cat) => `<div>
+                  <div class="flex items-center justify-between gap-2" style="margin-bottom:10px;">
+                    <h3 class="text-xs text-heading" style="font-weight:700;letter-spacing:0.04em;text-transform:uppercase;">${escapeHtml(cat.label)}</h3>
+                    <span class="font-mono text-xs text-dim">${cat.icons.length}</span>
+                  </div>
+                  <div class="icon-picker-grid">${renderTiles(cat.icons)}</div>
+                </div>`
+              )
+              .join('');
+          } else {
+            const sourceCategories = activeCategory === 'all'
+              ? ICON_CATEGORIES
+              : ICON_CATEGORIES.filter((c) => c.id === activeCategory);
+            const matchedSet = new Set();
+            sourceCategories.forEach((cat) => {
+              const catMatches = q && cat.label.toLowerCase().includes(q);
+              cat.icons.forEach((ic) => {
+                if (!q || catMatches || ic.toLowerCase().includes(q)) {
+                  matchedSet.add(resolveValidIconName(ic, 'Code2'));
+                }
+              });
+            });
+            const matched = Array.from(matchedSet);
+            if (matched.length === 0) {
+              bodyEl.innerHTML = `<div style="padding:36px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+                <div class="icon-picker-badge" style="width:48px;height:48px;">${svgIcon('Search', 22)}</div>
+                <p class="text-sm text-heading" style="font-weight:600;">No icons matched "${escapeHtml(searchQuery)}"</p>
+                <p class="text-xs text-muted">Try keywords like code, cloud, shield, chart, database, mail, or design.</p>
+                <button type="button" id="ip-clear-filters" class="btn-secondary" style="padding:7px 14px;font-size:12px;">Clear Search &amp; Filters</button>
+              </div>`;
+            } else {
+              const headerTitle = activeCategory === 'all'
+                ? `Search Results (${matched.length})`
+                : `${ICON_CATEGORIES.find((c) => c.id === activeCategory)?.label || 'Icons'} (${matched.length})`;
+              bodyEl.innerHTML = `<div>
+                <div class="flex items-center justify-between gap-2" style="margin-bottom:10px;">
+                  <h3 class="text-xs text-heading" style="font-weight:700;letter-spacing:0.04em;text-transform:uppercase;">${escapeHtml(headerTitle)}</h3>
+                  <span class="font-mono text-xs text-dim">${matched.length} shown</span>
+                </div>
+                <div class="icon-picker-grid">${renderTiles(matched)}</div>
+              </div>`;
+            }
+          }
+
+          previewEl.innerHTML = `<div class="icon-picker-badge" style="width:42px;height:42px;">${svgIcon(selected, 21)}</div>
+            <div style="min-width:0;">
+              <p class="text-xs text-dim">Preview Before Saving</p>
+              <p class="text-sm text-heading truncate" style="font-weight:700;">${escapeHtml(selected)} <span class="text-xs text-cyan" style="font-weight:500;">· ${escapeHtml(getIconPrimaryCategory(selected))}</span></p>
+            </div>`;
+
+          document.querySelectorAll('.icon-picker-cat-pill').forEach((pill) => {
+            pill.classList.toggle('active', pill.dataset.ipCat === activeCategory);
+          });
+          const catSelectEl = document.getElementById('ip-cat-select');
+          if (catSelectEl && catSelectEl.value !== activeCategory) {
+            catSelectEl.value = activeCategory;
+          }
+
+          bodyEl.querySelectorAll('.icon-picker-tile').forEach((tile) => {
+            tile.addEventListener('click', () => {
+              selected = resolveValidIconName(tile.dataset.iconPick, safeDefault);
+              renderBodyAndPreview();
+            });
+            tile.addEventListener('dblclick', () => {
+              selected = resolveValidIconName(tile.dataset.iconPick, safeDefault);
+              root.innerHTML = '';
+              if (typeof onSelect === 'function') onSelect(selected);
+            });
+          });
+
+          document.getElementById('ip-clear-filters')?.addEventListener('click', () => {
+            searchQuery = '';
+            activeCategory = 'all';
+            const inp = document.getElementById('ip-search-input');
+            if (inp) inp.value = '';
+            renderBodyAndPreview();
+          });
         };
-        return `<svg ${common}>${paths[name] || paths.Code2}</svg>`;
+
+        renderBodyAndPreview();
+
+        const searchEl = document.getElementById('ip-search-input');
+        searchEl?.addEventListener('input', (e) => {
+          searchQuery = e.target.value || '';
+          renderBodyAndPreview();
+        });
+        if (window.innerWidth >= 768) {
+          setTimeout(() => searchEl?.focus(), 40);
+        }
+
+        document.getElementById('ip-cat-select')?.addEventListener('change', (e) => {
+          activeCategory = e.target.value || 'all';
+          renderBodyAndPreview();
+        });
+
+        document.querySelectorAll('.icon-picker-cat-pill').forEach((pill) => {
+          pill.addEventListener('click', () => {
+            activeCategory = pill.dataset.ipCat || 'all';
+            renderBodyAndPreview();
+          });
+        });
+
+        document.getElementById('ip-reset-default')?.addEventListener('click', () => {
+          selected = safeDefault;
+          renderBodyAndPreview();
+        });
+
+        const closePicker = () => {
+          root.innerHTML = '';
+        };
+        document.getElementById('ip-close-btn').onclick = closePicker;
+        document.getElementById('ip-cancel-btn').onclick = closePicker;
+        document.getElementById('ip-modal-backdrop').onclick = (e) => {
+          if (e.target.id === 'ip-modal-backdrop') closePicker();
+        };
+        document.getElementById('ip-apply-btn').onclick = () => {
+          closePicker();
+          if (typeof onSelect === 'function') onSelect(selected);
+        };
       }
 
       // =========================================================================
@@ -2680,15 +3681,20 @@
       }
 
       async function optimizeImageBlobIfNeeded(file) {
+        const safeFallbackMime = /^image\//i.test(file.type || '') ? file.type : 'image/jpeg';
+        const fallbackExtRaw = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const fallbackExt = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'ico'].includes(fallbackExtRaw)
+          ? (fallbackExtRaw === 'jpeg' ? 'jpg' : fallbackExtRaw)
+          : 'jpg';
         const passThroughTypes = ['image/gif', 'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon'];
-        if (passThroughTypes.includes(file.type) || file.size <= 350 * 1024) {
-          return { blob: file, mimeType: file.type || 'image/png', ext: (file.name.split('.').pop() || 'png').toLowerCase() };
+        if (passThroughTypes.includes(safeFallbackMime) || file.size <= 280 * 1024) {
+          return { blob: file, mimeType: safeFallbackMime, ext: fallbackExt };
         }
         return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const img = new Image();
-            img.onload = () => {
+          const objectUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
               const maxDim = 1600;
               let { width, height } = img;
               if (width > maxDim || height > maxDim) {
@@ -2700,34 +3706,54 @@
               canvas.width = width;
               canvas.height = height;
               const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                URL.revokeObjectURL(objectUrl);
+                resolve({ blob: file, mimeType: safeFallbackMime, ext: fallbackExt });
+                return;
+              }
               ctx.drawImage(img, 0, 0, width, height);
               canvas.toBlob(
                 (outBlob) => {
-                  if (outBlob && outBlob.size < file.size) {
+                  URL.revokeObjectURL(objectUrl);
+                  if (outBlob && outBlob.size > 0 && outBlob.size < file.size) {
                     resolve({ blob: outBlob, mimeType: 'image/webp', ext: 'webp' });
                   } else {
-                    resolve({ blob: file, mimeType: file.type, ext: (file.name.split('.').pop() || 'png').toLowerCase() });
+                    resolve({ blob: file, mimeType: safeFallbackMime, ext: fallbackExt });
                   }
                 },
                 'image/webp',
-                0.85
+                0.86
               );
-            };
-            img.onerror = () => resolve({ blob: file, mimeType: file.type, ext: (file.name.split('.').pop() || 'png').toLowerCase() });
-            img.src = reader.result;
+            } catch {
+              URL.revokeObjectURL(objectUrl);
+              resolve({ blob: file, mimeType: safeFallbackMime, ext: fallbackExt });
+            }
           };
-          reader.onerror = () => resolve({ blob: file, mimeType: file.type, ext: (file.name.split('.').pop() || 'png').toLowerCase() });
-          reader.readAsDataURL(file);
+          img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve({ blob: file, mimeType: safeFallbackMime, ext: fallbackExt });
+          };
+          img.src = objectUrl;
         });
       }
 
+      function getImgbbUploadKey() {
+        try {
+          return String(window.localStorage.getItem('dms_imgbb_key') || '').trim();
+        } catch {
+          return '';
+        }
+      }
+
       async function uploadImageAsset(file, folder = 'gallery') {
-        if (!state.storage || !state.db || !state.user || !state.isAdmin) {
+        if (!state.db || !state.user || !state.isAdmin) {
           throw new Error('Sign in as verified administrator to upload images.');
         }
 
-        const validMime = /^image\/(png|jpeg|jpg|webp|gif|svg\+xml|x-icon|vnd\.microsoft\.icon)$/i.test(file.type || '');
-        if (!validMime) {
+        const fileNameLower = String(file.name || '').toLowerCase();
+        const validMime = /^image\/(png|jpeg|jpg|pjpeg|webp|gif|svg\+xml|bmp|avif|heic|heif|x-icon|vnd\.microsoft\.icon)$/i.test(file.type || '');
+        const validExt = /\.(png|jpe?g|webp|gif|svg|bmp|avif|heic|heif|ico)$/i.test(fileNameLower);
+        if (!validMime && !validExt) {
           throw new Error('Unsupported image format. Allowed: PNG, JPG, WebP, GIF, SVG, ICO.');
         }
         if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
@@ -2742,37 +3768,122 @@
         state.inFlightUploads.add(dedupeKey);
 
         try {
+          renderUploadProgress({ name: file.name, folder: normFolder, percent: 15 });
           const optimized = await optimizeImageBlobIfNeeded(file);
           const safeBase = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'asset';
           const uniqueFilename = `${Date.now()}-${genId().slice(0, 8)}-${safeBase}.${optimized.ext}`;
-          const pathInBucket = `${normFolder}/${uniqueFilename}`;
-          const fileRef = storageRef(state.storage, pathInBucket);
+          let pathInBucket = '';
+          let finalFilename = uniqueFilename;
+          let downloadUrl = '';
+          let lastError = null;
 
-          const task = uploadBytesResumable(fileRef, optimized.blob, { contentType: optimized.mimeType });
+          const isStaticHost =
+            window.location.protocol === 'file:' ||
+            window.location.hostname.endsWith('github.io');
 
-          const downloadUrl = await new Promise((resolve, reject) => {
-            task.on(
-              'state_changed',
-              (snapshot) => {
-                const pct = snapshot.totalBytes > 0 ? (snapshot.bytesTransferred / snapshot.totalBytes) * 100 : 0;
-                renderUploadProgress({ name: file.name, folder: normFolder, percent: pct });
-              },
-              (err) => reject(err),
-              async () => {
-                try {
-                  const url = await getDownloadURL(task.snapshot.ref);
-                  resolve(url);
-                } catch (e) {
-                  reject(e);
+          // Tier 1: Server-side media upload endpoint (instant on AI Studio / Cloud Run / localhost)
+          if (!isStaticHost) {
+            try {
+              renderUploadProgress({ name: file.name, folder: normFolder, percent: 45 });
+              const idToken = await state.user.getIdToken();
+              const formData = new FormData();
+              formData.append('file', optimized.blob, uniqueFilename);
+              formData.append('folder', normFolder);
+
+              const uploadResp = await fetch('/api/media/upload', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${idToken}` },
+                body: formData,
+              });
+
+              if (uploadResp.ok) {
+                const payload = await uploadResp.json();
+                if (payload?.url) {
+                  downloadUrl = payload.url;
+                  finalFilename = payload.filename || uniqueFilename;
+                  renderUploadProgress({ name: file.name, folder: normFolder, percent: 95 });
                 }
+              } else if (uploadResp.status === 401 || uploadResp.status === 403) {
+                const errPayload = await uploadResp.json().catch(() => ({}));
+                throw new Error(errPayload.error || 'Administrator upload permission denied.');
               }
-            );
-          });
+            } catch (serverErr) {
+              if (serverErr instanceof Error && /permission denied|verification failed/i.test(serverErr.message)) {
+                throw serverErr;
+              }
+              lastError = serverErr;
+            }
+          }
+
+          // Tier 2: Firebase Storage (when bucket is active)
+          if (!downloadUrl && state.storage && !state.storageUnavailable) {
+            try {
+              const storageCandidate = `${normFolder}/${uniqueFilename}`;
+              const fileRef = storageRef(state.storage, storageCandidate);
+              const task = uploadBytesResumable(fileRef, optimized.blob, { contentType: optimized.mimeType });
+
+              downloadUrl = await Promise.race([
+                new Promise((resolve, reject) => {
+                  task.on(
+                    'state_changed',
+                    (snapshot) => {
+                      const pct = snapshot.totalBytes > 0 ? (snapshot.bytesTransferred / snapshot.totalBytes) * 100 : 0;
+                      renderUploadProgress({ name: file.name, folder: normFolder, percent: pct });
+                    },
+                    (err) => reject(err),
+                    async () => {
+                      try {
+                        const url = await getDownloadURL(task.snapshot.ref);
+                        resolve(url);
+                      } catch (e) {
+                        reject(e);
+                      }
+                    }
+                  );
+                }),
+                new Promise((_, reject) => setTimeout(() => {
+                  try { task.cancel(); } catch {}
+                  reject(new Error('Storage upload timed out.'));
+                }, 9000)),
+              ]);
+              pathInBucket = storageCandidate;
+            } catch (storageErr) {
+              state.storageUnavailable = true;
+              lastError = storageErr;
+            }
+          }
+
+          // Tier 3: Optional ImgBB CDN key (enables direct uploads from static GitHub Pages)
+          if (!downloadUrl) {
+            const imgbbKey = getImgbbUploadKey();
+            if (imgbbKey) {
+              renderUploadProgress({ name: file.name, folder: normFolder, percent: 60 });
+              const fd = new FormData();
+              fd.append('image', optimized.blob, uniqueFilename);
+              const ibResp = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(imgbbKey)}`, {
+                method: 'POST',
+                body: fd,
+              });
+              const ibJson = await ibResp.json().catch(() => ({}));
+              if (ibResp.ok && ibJson?.data?.display_url) {
+                downloadUrl = ibJson.data.display_url;
+              } else {
+                lastError = new Error(ibJson?.error?.message || 'ImgBB upload failed. Check your API key in Media Library.');
+              }
+            }
+          }
+
+          if (!downloadUrl) {
+            if (isStaticHost) {
+              throw new Error('Static hosting cannot store files directly. Upload from the main app dashboard, add a free ImgBB key in Media Library, or paste a direct image URL (https://...).');
+            }
+            throw lastError instanceof Error ? lastError : new Error('Image upload failed. Please try again or paste a direct image URL.');
+          }
 
           const mediaId = doc(collection(state.db, 'media')).id;
           await setDoc(doc(state.db, 'media', mediaId), {
-            filename: uniqueFilename.slice(0, 255),
-            originalName: (file.name || uniqueFilename).slice(0, 255),
+            filename: finalFilename.slice(0, 255),
+            originalName: (file.name || finalFilename).slice(0, 255),
             url: downloadUrl.slice(0, FIELD_LIMITS.URL),
             storagePath: pathInBucket.slice(0, 400),
             mimeType: optimized.mimeType.slice(0, 100),
@@ -2798,6 +3909,16 @@
             if (!String(err?.code || '').includes('object-not-found')) {
               console.warn('Storage delete warning:', err);
             }
+          }
+        } else if (mediaItem.url && mediaItem.url.startsWith('/uploads/') && mediaItem.filename && state.user) {
+          try {
+            const idToken = await state.user.getIdToken();
+            await fetch(`/api/media/${encodeURIComponent(mediaItem.filename)}`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${idToken}` },
+            });
+          } catch (err) {
+            console.warn('Server media delete warning:', err);
           }
         }
         await removeItem('media', mediaItem.id);
@@ -2961,6 +4082,8 @@
 
         const { personal, socials, professional, contact, customization } = cfg;
         const sec = customization.sections;
+        const secIcons = { ...DEFAULT_SECTION_ICONS, ...(sec.sectionIcons || {}) };
+        const projIcons = sec.projectIcons || {};
         const displayBrand = customization.siteTitle || 'DMS Solution';
         const displayHeadline = personal.professionalName || personal.fullName || displayBrand;
         const displayTagline =
@@ -2999,18 +4122,18 @@
         const showTestimonials = sec.testimonials && testimonials.length > 0;
 
         const socialDefs = [
-          { label: 'GitHub', url: socials.github },
-          { label: 'LinkedIn', url: socials.linkedin },
-          { label: 'X / Twitter', url: socials.twitterX },
-          { label: 'YouTube', url: socials.youtubeChannel },
-          { label: 'YouTube Video', url: socials.youtubeVideo },
-          { label: 'Instagram', url: socials.instagram },
-          { label: 'Facebook', url: socials.facebookProfile },
-          { label: 'Facebook Page', url: socials.facebookPage },
-          { label: 'WhatsApp', url: socials.whatsappChat },
-          { label: 'Telegram', url: socials.telegram },
-          { label: 'TikTok', url: socials.tiktok },
-          { label: 'Website', url: socials.personalWebsite },
+          { label: 'GitHub', icon: 'Github', url: socials.github },
+          { label: 'LinkedIn', icon: 'Linkedin', url: socials.linkedin },
+          { label: 'X / Twitter', icon: 'Share2', url: socials.twitterX },
+          { label: 'YouTube', icon: 'Youtube', url: socials.youtubeChannel },
+          { label: 'YouTube Video', icon: 'Video', url: socials.youtubeVideo },
+          { label: 'Instagram', icon: 'Instagram', url: socials.instagram },
+          { label: 'Facebook', icon: 'Facebook', url: socials.facebookProfile },
+          { label: 'Facebook Page', icon: 'Facebook', url: socials.facebookPage },
+          { label: 'WhatsApp', icon: 'MessageCircle', url: socials.whatsappChat },
+          { label: 'Telegram', icon: 'Send', url: socials.telegram },
+          { label: 'TikTok', icon: 'MonitorPlay', url: socials.tiktok },
+          { label: 'Website', icon: 'Globe', url: socials.personalWebsite },
         ]
           .map((item) => ({ ...item, href: sanitizeHref(item.url) }))
           .filter((item) => Boolean(item.href));
@@ -3190,16 +4313,16 @@
                 </div>
                 <div class="flex flex-col" style="justify-content:center;gap:20px;">
                   <div>
-                    <p class="kicker">About</p>
+                    <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.about, 13)}<span>About</span></p>
                     <h2 class="section-title mt-2">${escapeHtml(personal.fullName || personal.professionalName || displayBrand)}</h2>
                   </div>
                   ${personal.aboutMe ? `<p style="font-size:17px;color:#334155;white-space:pre-line;">${escapeHtml(personal.aboutMe)}</p>` : ''}
                   ${personal.detailedBiography ? `<p class="text-sm text-muted" style="white-space:pre-line;">${escapeHtml(personal.detailedBiography)}</p>` : ''}
                   <div class="grid-2" style="padding-top:16px;border-top:1px solid var(--dms-border);font-size:14px;">
-                    ${personal.location ? `<div class="flex items-center gap-2 text-muted"><span class="text-cyan">${svgIcon('MapPin', 16)}</span><span>${escapeHtml(personal.location)}${personal.country ? `, ${escapeHtml(personal.country)}` : ''}</span></div>` : ''}
-                    ${personal.yearsOfExperience ? `<div class="flex items-center gap-2 text-muted"><span class="text-cyan">${svgIcon('Briefcase', 16)}</span><span>${escapeHtml(personal.yearsOfExperience)} Experience</span></div>` : ''}
-                    ${personal.email ? `<div class="flex items-center gap-2 text-muted"><span class="text-cyan">${svgIcon('Mail', 16)}</span><a href="mailto:${escapeHtml(personal.email)}" class="truncate">${escapeHtml(personal.email)}</a></div>` : ''}
-                    ${personal.availability ? `<div class="flex items-center gap-2 text-muted"><span class="text-cyan">${svgIcon('Clock', 16)}</span><span>${escapeHtml(personal.availability)}</span></div>` : ''}
+                    ${personal.location ? `<div class="flex items-center gap-2 text-muted"><span class="text-cyan">${svgIcon(secIcons.aboutLocation, 16)}</span><span>${escapeHtml(personal.location)}${personal.country ? `, ${escapeHtml(personal.country)}` : ''}</span></div>` : ''}
+                    ${personal.yearsOfExperience ? `<div class="flex items-center gap-2 text-muted"><span class="text-cyan">${svgIcon(secIcons.aboutExperience, 16)}</span><span>${escapeHtml(personal.yearsOfExperience)} Experience</span></div>` : ''}
+                    ${personal.email ? `<div class="flex items-center gap-2 text-muted"><span class="text-cyan">${svgIcon(secIcons.aboutEmail, 16)}</span><a href="mailto:${escapeHtml(personal.email)}" class="truncate">${escapeHtml(personal.email)}</a></div>` : ''}
+                    ${personal.availability ? `<div class="flex items-center gap-2 text-muted"><span class="text-cyan">${svgIcon(secIcons.aboutAvailability, 16)}</span><span>${escapeHtml(personal.availability)}</span></div>` : ''}
                   </div>
                 </div>
               </div>
@@ -3212,15 +4335,15 @@
           html += `<section id="introduction" class="section-block">
             <div class="container reveal" style="display:flex;flex-direction:column;gap:40px;">
               <div style="max-width:760px;display:flex;flex-direction:column;gap:14px;">
-                <p class="kicker">Professional Direction</p>
+                <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.introduction, 13)}<span>Professional Direction</span></p>
                 ${professional.mainProfession ? `<h2 class="section-title">${escapeHtml(professional.mainProfession)}</h2>` : ''}
                 ${professional.introduction ? `<p class="text-base text-muted" style="white-space:pre-line;">${escapeHtml(professional.introduction)}</p>` : ''}
               </div>
               ${
                 professional.mission || professional.vision
                   ? `<div class="grid-2">
-                      ${professional.mission ? `<div class="glass-card p-8"><h3 class="text-xl text-heading" style="font-weight:600;">Mission</h3><p class="text-sm text-muted mt-4" style="white-space:pre-line;">${escapeHtml(professional.mission)}</p></div>` : ''}
-                      ${professional.vision ? `<div class="glass-card p-8"><h3 class="text-xl text-heading" style="font-weight:600;">Vision</h3><p class="text-sm text-muted mt-4" style="white-space:pre-line;">${escapeHtml(professional.vision)}</p></div>` : ''}
+                      ${professional.mission ? `<div class="glass-card p-8"><div class="flex items-center gap-3"><span class="icon-picker-badge" style="width:36px;height:36px;">${svgIcon(secIcons.mission, 18)}</span><h3 class="text-xl text-heading" style="font-weight:600;">Mission</h3></div><p class="text-sm text-muted mt-4" style="white-space:pre-line;">${escapeHtml(professional.mission)}</p></div>` : ''}
+                      ${professional.vision ? `<div class="glass-card p-8"><div class="flex items-center gap-3"><span class="icon-picker-badge" style="width:36px;height:36px;">${svgIcon(secIcons.vision, 18)}</span><h3 class="text-xl text-heading" style="font-weight:600;">Vision</h3></div><p class="text-sm text-muted mt-4" style="white-space:pre-line;">${escapeHtml(professional.vision)}</p></div>` : ''}
                     </div>`
                   : ''
               }
@@ -3234,7 +4357,7 @@
             <div class="container reveal" style="display:flex;flex-direction:column;gap:36px;">
               <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p class="kicker">Capabilities</p>
+                  <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.skills, 13)}<span>Capabilities</span></p>
                   <h2 class="section-title mt-2">Technical Stack & Skills</h2>
                 </div>
                 ${
@@ -3273,47 +4396,20 @@
           </section>`;
         }
 
-        // 5. MY SERVICES
+        // 5. MY SERVICES (Showcase Grid)
         if (showServices) {
+          const svcCountCls = services.length === 2 ? 'svc-count-2' : '';
           html += `<section id="services" class="section-block">
             <div class="container reveal" style="display:flex;flex-direction:column;gap:36px;">
-              <div>
-                <p class="kicker">Solutions</p>
-                <h2 class="section-title mt-2">Engineering & Digital Services</h2>
+              <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.services, 13)}<span>Solutions</span></p>
+                  <h2 class="section-title mt-2">Engineering & Digital Services</h2>
+                </div>
+                <p class="text-sm text-muted" style="max-width:460px;">Tailored full-stack digital products engineered for reliability, performance, and measurable business growth.</p>
               </div>
-              <div class="grid-3">
-                ${services
-                  .map((svc, idx) => {
-                    const num = String(idx + 1).padStart(2, '0');
-                    const spanCls = idx === 0 && services.length >= 3 ? 'col-span-2-lg' : '';
-                    return `<div class="glass-card p-8 ${spanCls}" style="display:flex;flex-direction:column;justify-content:space-between;gap:20px;">
-                      <div style="display:flex;flex-direction:column;gap:14px;">
-                        <div class="flex items-center justify-between gap-3">
-                          <div class="flex items-center gap-3">
-                            ${
-                              svc.mediaType === 'image' && svc.imageUrl
-                                ? `<div style="width:44px;height:44px;border-radius:10px;overflow:hidden;border:1px solid var(--dms-border);">${safeImgTag(svc.imageUrl, svc.name, svc.name, 'width:100%;height:100%;object-fit:cover;')}</div>`
-                                : `<div style="width:44px;height:44px;border-radius:10px;border:1px solid rgba(5,150,105,0.22);background:#ecfdf5;display:flex;align-items:center;justify-content:center;color:#059669;">${svgIcon(svc.icon || 'Globe', 20)}</div>`
-                            }
-                            <span class="font-mono text-xs text-muted tabular-nums">${num}.</span>
-                          </div>
-                          <div class="flex items-center gap-2 text-xs text-muted">
-                            <span>${escapeHtml(svc.status)}</span>
-                            ${svc.startingPrice ? `<span aria-hidden="true">·</span><span class="text-cyan tabular-nums" style="font-weight:600;">${escapeHtml(svc.startingPrice)}</span>` : ''}
-                          </div>
-                        </div>
-                        <h3 class="text-xl text-heading" style="font-weight:600;">${escapeHtml(svc.name)}</h3>
-                        ${svc.description ? `<p class="text-sm text-muted">${escapeHtml(svc.description)}</p>` : ''}
-                        ${svc.details ? `<p class="text-xs text-dim" style="white-space:pre-line;">${escapeHtml(svc.details)}</p>` : ''}
-                      </div>
-                      <div style="padding-top:14px;border-top:1px solid var(--dms-border);">
-                        <a href="#contact" class="inline-flex items-center gap-2 text-xs text-cyan" style="font-weight:600;">
-                          <span>Inquire about ${escapeHtml(svc.name)}</span>${svgIcon('ArrowRight', 14)}
-                        </a>
-                      </div>
-                    </div>`;
-                  })
-                  .join('')}
+              <div class="svc-showcase-grid ${svcCountCls}">
+                ${services.map((svc, idx) => renderServiceCardHtml(svc, idx, services.length)).join('')}
               </div>
             </div>
           </section>`;
@@ -3324,11 +4420,11 @@
           html += `<section id="featured" class="section-block">
             <div class="container reveal" style="display:flex;flex-direction:column;gap:36px;">
               <div>
-                <p class="kicker">Selected Works</p>
+                <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.featuredProjects, 13)}<span>Selected Works</span></p>
                 <h2 class="section-title mt-2">Featured Projects</h2>
               </div>
               <div class="grid-2">
-                ${featuredProjects.map((p) => renderProjectCardHtml(p, true)).join('')}
+                ${featuredProjects.map((p) => renderProjectCardHtml(p, true, projIcons[p.id])).join('')}
               </div>
             </div>
           </section>`;
@@ -3340,7 +4436,7 @@
             <div class="container reveal" style="display:flex;flex-direction:column;gap:36px;">
               <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p class="kicker">Portfolio Gallery</p>
+                  <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.portfolioGallery, 13)}<span>Portfolio Gallery</span></p>
                   <h2 class="section-title mt-2">Complete Project Archive</h2>
                 </div>
                 <div class="flex flex-wrap items-center gap-3" style="max-width:100%;">
@@ -3367,7 +4463,7 @@
               ${
                 filteredProjects.length === 0
                   ? `<div class="glass-card p-8" style="text-align:center;color:#475569;font-size:14px;">No projects match the selected filter criteria.</div>`
-                  : `<div class="grid-3">${filteredProjects.map((p) => renderProjectCardHtml(p, false)).join('')}</div>`
+                  : `<div class="grid-3">${filteredProjects.map((p) => renderProjectCardHtml(p, false, projIcons[p.id])).join('')}</div>`
               }
             </div>
           </section>`;
@@ -3378,14 +4474,14 @@
           html += `<section id="experience" class="section-block">
             <div class="container reveal" style="display:flex;flex-direction:column;gap:36px;">
               <div>
-                <p class="kicker">Background</p>
+                <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.experience, 13)}<span>Background</span></p>
                 <h2 class="section-title mt-2">Experience & Credentials</h2>
               </div>
               <div class="grid-2">
                 ${
                   professional.workExperience.length > 0
                     ? `<div style="display:flex;flex-direction:column;gap:16px;">
-                        <div class="flex items-center gap-2 text-sm text-heading" style="font-weight:600;"><span class="text-cyan">${svgIcon('Briefcase', 16)}</span><span>Work Experience</span></div>
+                        <div class="flex items-center gap-2 text-sm text-heading" style="font-weight:600;"><span class="text-cyan">${svgIcon(secIcons.experience, 16)}</span><span>Work Experience</span></div>
                         ${professional.workExperience
                           .map(
                             (exp) => `<div class="glass-card p-6">
@@ -3405,7 +4501,7 @@
                   ${
                     professional.education.length > 0
                       ? `<div style="display:flex;flex-direction:column;gap:12px;">
-                          <div class="flex items-center gap-2 text-sm text-heading" style="font-weight:600;"><span class="text-cyan">${svgIcon('GraduationCap', 16)}</span><span>Education</span></div>
+                          <div class="flex items-center gap-2 text-sm text-heading" style="font-weight:600;"><span class="text-cyan">${svgIcon(secIcons.education, 16)}</span><span>Education</span></div>
                           ${professional.education
                             .map(
                               (edu) => `<div class="glass-card p-4">
@@ -3424,7 +4520,7 @@
                   ${
                     professional.certifications.length > 0
                       ? `<div style="display:flex;flex-direction:column;gap:12px;">
-                          <div class="flex items-center gap-2 text-sm text-heading" style="font-weight:600;"><span class="text-cyan">${svgIcon('Award', 16)}</span><span>Certifications</span></div>
+                          <div class="flex items-center gap-2 text-sm text-heading" style="font-weight:600;"><span class="text-cyan">${svgIcon(secIcons.certifications, 16)}</span><span>Certifications</span></div>
                           ${professional.certifications
                             .map((cert) => {
                               const href = sanitizeHref(cert.credentialUrl);
@@ -3452,7 +4548,7 @@
             <div class="container reveal" style="display:flex;flex-direction:column;gap:36px;">
               <div class="grid-2" style="align-items:center;">
                 <div>
-                  <p class="kicker">Methodology</p>
+                  <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.workingProcess, 13)}<span>Methodology</span></p>
                   <h2 class="section-title mt-2">Working Process</h2>
                 </div>
                 <div style="border-radius:16px;overflow:hidden;border:1px solid var(--dms-border);max-height:200px;background:#ecfdf5;">
@@ -3463,7 +4559,10 @@
                 ${professional.workingProcess
                   .map(
                     (step, i) => `<div class="glass-card p-6">
-                      <span class="font-mono text-xs text-cyan tabular-nums" style="font-weight:600;">${escapeHtml(step.stepNumber || String(i + 1).padStart(2, '0'))}.</span>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-xs text-cyan tabular-nums" style="font-weight:600;">${escapeHtml(step.stepNumber || String(i + 1).padStart(2, '0'))}.</span>
+                        <span class="text-cyan" style="opacity:0.85;">${svgIcon(secIcons.workingProcess, 15)}</span>
+                      </div>
                       <h3 class="text-lg text-heading mt-2" style="font-weight:600;">${escapeHtml(step.title)}</h3>
                       ${step.description ? `<p class="text-sm text-muted mt-2">${escapeHtml(step.description)}</p>` : ''}
                     </div>`
@@ -3479,7 +4578,7 @@
           html += `<section id="achievements" class="section-block">
             <div class="container reveal" style="display:flex;flex-direction:column;gap:36px;">
               <div>
-                <p class="kicker">Milestones</p>
+                <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.achievements, 13)}<span>Milestones</span></p>
                 <h2 class="section-title mt-2">Professional Achievements</h2>
               </div>
               <div class="grid-3">
@@ -3487,7 +4586,7 @@
                   .map(
                     (ach) => `<div class="glass-card p-6">
                       <div class="flex items-center justify-between gap-2 text-xs text-muted">
-                        <span>${escapeHtml(ach.year || 'Milestone')}</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="text-cyan">${svgIcon(secIcons.achievements, 14)}</span><span>${escapeHtml(ach.year || 'Milestone')}</span></span>
                         ${ach.metric ? `<span class="font-mono text-cyan tabular-nums" style="font-weight:600;">${escapeHtml(ach.metric)}</span>` : ''}
                       </div>
                       <h3 class="text-lg text-heading mt-2" style="font-weight:600;">${escapeHtml(ach.title)}</h3>
@@ -3505,7 +4604,7 @@
           html += `<section id="testimonials" class="section-block">
             <div class="container reveal" style="display:flex;flex-direction:column;gap:36px;">
               <div>
-                <p class="kicker">Client Endorsements</p>
+                <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.testimonials, 13)}<span>Client Endorsements</span></p>
                 <h2 class="section-title mt-2">What Clients Say</h2>
               </div>
               <div class="grid-3">
@@ -3546,18 +4645,18 @@
               <div class="split-grid">
                 <div style="display:flex;flex-direction:column;gap:20px;">
                   <div>
-                    <p class="kicker">Contact</p>
+                    <p class="kicker" style="display:inline-flex;align-items:center;gap:6px;">${svgIcon(secIcons.contact, 13)}<span>Contact</span></p>
                     <h2 class="section-title mt-2">Start a Conversation</h2>
                     <p class="text-sm text-muted mt-4">Have a web platform, SaaS product, or custom software solution in mind? Send a direct inquiry below.</p>
                   </div>
                   ${
                     emailDisplay || phoneDisplay || waDisplay || contact.businessAddress || contact.businessHours
                       ? `<div style="padding-top:16px;border-top:1px solid var(--dms-border);display:flex;flex-direction:column;gap:14px;font-size:14px;">
-                          ${emailDisplay ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon('Mail', 16)}</span><div><p class="text-xs text-muted">Email</p><a href="mailto:${escapeHtml(emailDisplay)}">${escapeHtml(emailDisplay)}</a></div></div>` : ''}
-                          ${phoneDisplay ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon('Phone', 16)}</span><div><p class="text-xs text-muted">Phone</p><a href="tel:${escapeHtml(phoneDisplay)}" class="tabular-nums">${escapeHtml(phoneDisplay)}</a></div></div>` : ''}
-                          ${waDisplay ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon('Send', 16)}</span><div><p class="text-xs text-muted">WhatsApp</p><span class="tabular-nums">${escapeHtml(waDisplay)}</span></div></div>` : ''}
-                          ${contact.businessAddress ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon('MapPin', 16)}</span><div><p class="text-xs text-muted">Address</p><span>${escapeHtml(contact.businessAddress)}</span></div></div>` : ''}
-                          ${contact.businessHours ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon('Clock', 16)}</span><div><p class="text-xs text-muted">Business Hours</p><span>${escapeHtml(contact.businessHours)}</span></div></div>` : ''}
+                          ${emailDisplay ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon(secIcons.contactEmail, 16)}</span><div><p class="text-xs text-muted">Email</p><a href="mailto:${escapeHtml(emailDisplay)}">${escapeHtml(emailDisplay)}</a></div></div>` : ''}
+                          ${phoneDisplay ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon(secIcons.contactPhone, 16)}</span><div><p class="text-xs text-muted">Phone</p><a href="tel:${escapeHtml(phoneDisplay)}" class="tabular-nums">${escapeHtml(phoneDisplay)}</a></div></div>` : ''}
+                          ${waDisplay ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon(secIcons.contactWhatsapp, 16)}</span><div><p class="text-xs text-muted">WhatsApp</p><span class="tabular-nums">${escapeHtml(waDisplay)}</span></div></div>` : ''}
+                          ${contact.businessAddress ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon(secIcons.contactAddress, 16)}</span><div><p class="text-xs text-muted">Address</p><span>${escapeHtml(contact.businessAddress)}</span></div></div>` : ''}
+                          ${contact.businessHours ? `<div class="flex items-start gap-3"><span class="text-cyan">${svgIcon(secIcons.contactHours, 16)}</span><div><p class="text-xs text-muted">Business Hours</p><span>${escapeHtml(contact.businessHours)}</span></div></div>` : ''}
                         </div>`
                       : ''
                   }
@@ -3605,13 +4704,13 @@
           html += `<section id="socials" class="section-block" style="padding:44px 0;">
             <div class="container flex flex-wrap items-center justify-between gap-6">
               <div>
-                <h2 class="text-lg text-heading" style="font-weight:600;">Connect Online</h2>
+                <h2 class="text-lg text-heading flex items-center gap-2" style="font-weight:600;"><span class="text-cyan">${svgIcon(secIcons.socials, 18)}</span><span>Connect Online</span></h2>
                 <p class="text-xs text-muted mt-1">Official channels and verified developer profiles</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 ${socialDefs
                   .map(
-                    (s) => `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="font-size:12px;padding:8px 14px;">${escapeHtml(s.label)}</a>`
+                    (s) => `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="font-size:12px;padding:8px 14px;">${svgIcon(s.icon, 14)}<span>${escapeHtml(s.label)}</span></a>`
                   )
                   .join('')}
               </div>
@@ -3621,11 +4720,11 @@
 
         html += '</main>';
 
-        // 14. BRIGHT FOOTER (Hidden 3-click admin trigger on footer logo & copyright — no visible Admin link)
-        html += `<footer style="position:relative;z-index:10;background:linear-gradient(180deg, #f8fefb 0%, #ecfdf5 100%);border-top:1px solid rgba(5, 150, 105, 0.14);padding:44px 0;">
+        // 14. BRIGHT FOOTER (Hidden 1-click admin trigger on footer logo & 3-click fallback on copyright — cleared above voice dock)
+        html += `<footer style="position:relative;z-index:20;background:linear-gradient(180deg, #f8fefb 0%, #ecfdf5 100%);border-top:1px solid rgba(5, 150, 105, 0.14);padding:44px 0 124px;">
           <div class="container flex flex-wrap items-center justify-between gap-6">
             <div class="flex items-center gap-3">
-              <img id="footer-secret-logo" src="${escapeHtml(safeLogo)}" alt="${escapeHtml(displayBrand)}" class="brand-logo-img" style="width:48px;height:48px;user-select:none;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
+              <img id="footer-secret-logo" src="${escapeHtml(safeLogo)}" alt="${escapeHtml(displayBrand)}" class="brand-logo-img" style="width:48px;height:48px;user-select:none;cursor:pointer;position:relative;z-index:25;-webkit-tap-highlight-color:transparent;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
               <div>
                 <p class="font-display text-lg text-heading" style="font-weight:700;">${escapeHtml(displayBrand)}</p>
                 <p class="text-xs text-muted mt-1">${escapeHtml(customization.siteDescription || 'Turning Ideas Into Digital Solutions.')}</p>
@@ -3818,12 +4917,15 @@
                       </div>
                       ${
                         contactEmail || contactPhone || whatsappRaw
-                          ? `<div style="padding-top:12px;border-top:1px solid var(--dms-border);display:flex;flex-direction:column;gap:10px;font-size:13px;" class="text-muted">
+                          ? (() => {
+                              const spSecIcons = { ...DEFAULT_SECTION_ICONS, ...(cfg.customization?.sections?.sectionIcons || {}) };
+                              return `<div style="padding-top:12px;border-top:1px solid var(--dms-border);display:flex;flex-direction:column;gap:10px;font-size:13px;" class="text-muted">
                               <p class="text-xs text-heading" style="font-weight:600;">Direct Contact Channels</p>
-                              ${contactEmail ? `<div class="flex items-center gap-2"><span class="text-cyan">${svgIcon('Mail', 15)}</span><a href="mailto:${escapeHtml(contactEmail)}">${escapeHtml(contactEmail)}</a></div>` : ''}
-                              ${contactPhone ? `<div class="flex items-center gap-2"><span class="text-cyan">${svgIcon('Phone', 15)}</span><a href="tel:${escapeHtml(contactPhone)}">${escapeHtml(contactPhone)}</a></div>` : ''}
-                              ${whatsappRaw ? `<div class="flex items-center gap-2"><span class="text-cyan">${svgIcon('MessageSquare', 15)}</span><a href="https://wa.me/${escapeHtml(whatsappRaw.replace(/[^0-9]/g, ''))}" target="_blank" rel="noopener noreferrer">WhatsApp: ${escapeHtml(whatsappRaw)}</a></div>` : ''}
-                            </div>`
+                              ${contactEmail ? `<div class="flex items-center gap-2"><span class="text-cyan">${svgIcon(spSecIcons.contactEmail, 15)}</span><a href="mailto:${escapeHtml(contactEmail)}">${escapeHtml(contactEmail)}</a></div>` : ''}
+                              ${contactPhone ? `<div class="flex items-center gap-2"><span class="text-cyan">${svgIcon(spSecIcons.contactPhone, 15)}</span><a href="tel:${escapeHtml(contactPhone)}">${escapeHtml(contactPhone)}</a></div>` : ''}
+                              ${whatsappRaw ? `<div class="flex items-center gap-2"><span class="text-cyan">${svgIcon(spSecIcons.contactWhatsapp, 15)}</span><a href="https://wa.me/${escapeHtml(whatsappRaw.replace(/[^0-9]/g, ''))}" target="_blank" rel="noopener noreferrer">WhatsApp: ${escapeHtml(whatsappRaw)}</a></div>` : ''}
+                            </div>`;
+                            })()
                           : ''
                       }
                     </aside>
@@ -3832,10 +4934,10 @@
           </div>
         </main>
 
-        <footer style="position:relative;z-index:10;background:linear-gradient(180deg, #f8fefb 0%, #ecfdf5 100%);border-top:1px solid rgba(5, 150, 105, 0.14);padding:36px 0;">
+        <footer style="position:relative;z-index:20;background:linear-gradient(180deg, #f8fefb 0%, #ecfdf5 100%);border-top:1px solid rgba(5, 150, 105, 0.14);padding:36px 0 124px;">
           <div class="container flex flex-wrap items-center justify-between gap-6">
             <div class="flex items-center gap-3">
-              <img id="footer-secret-logo" src="${escapeHtml(safeLogo)}" alt="${escapeHtml(displayBrand)}" class="brand-logo-img" style="width:42px;height:42px;user-select:none;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
+              <img id="footer-secret-logo" src="${escapeHtml(safeLogo)}" alt="${escapeHtml(displayBrand)}" class="brand-logo-img" style="width:42px;height:42px;user-select:none;cursor:pointer;position:relative;z-index:25;-webkit-tap-highlight-color:transparent;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${LOCAL_DMS_LOGO}';" />
               <p class="font-display text-base text-heading" style="font-weight:700;">${escapeHtml(displayBrand)}</p>
             </div>
             <p id="footer-secret-trigger" class="text-xs text-dim" style="user-select:none;">${escapeHtml(customization.footerCopyright || `© ${new Date().getFullYear()} DMS Solution.`)}</p>
@@ -3843,10 +4945,115 @@
         </footer>`;
       }
 
-      function renderProjectCardHtml(proj, featured) {
+      function extractServiceDeliverables(detailsRaw) {
+        const clean = String(detailsRaw || '').trim();
+        if (!clean) return [];
+        const lines = clean
+          .split(/\n+/)
+          .map((line) => line.replace(/^[\s•*\-–—]+/, '').trim())
+          .filter(Boolean);
+        if (lines.length >= 2) return lines;
+        const sentences = clean
+          .split(/(?<=[.!?।])\s+|[;•]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return sentences;
+      }
+
+      function renderServiceVisualStage(svc, idx, isFeatured) {
+        const num = String(idx + 1).padStart(2, '0');
+        const cleanImg = sanitizeImageUrl(svc.imageUrl);
+        const themeClass = `svc-theme-${idx % 3}`;
+        const iconHtml = svgIcon(svc.icon || 'Globe', cleanImg ? 20 : 32);
+
+        return `<div class="svc-media-stage btn-view-service" data-id="${escapeHtml(svc.id)}" role="button" tabindex="0" aria-label="View scope for ${escapeHtml(svc.name)}">
+          ${
+            cleanImg
+              ? `${safeImgTag(cleanImg, svc.name, svc.name, 'width:100%;height:100%;object-fit:cover;')}`
+              : `<div class="svc-arch-canvas ${themeClass}">
+                  <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.35;pointer-events:none;" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                      <pattern id="svc-grid-${idx}" width="28" height="28" patternUnits="userSpaceOnUse">
+                        <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+                      </pattern>
+                    </defs>
+                    <rect width="400" height="260" fill="url(#svc-grid-${idx})"/>
+                    <circle cx="200" cy="130" r="88" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="5 6"/>
+                    <circle cx="200" cy="130" r="126" fill="none" stroke="rgba(167,243,208,0.16)" stroke-width="1"/>
+                    <rect x="42" y="54" width="96" height="62" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)"/>
+                    <rect x="266" y="144" width="94" height="58" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)"/>
+                  </svg>
+                  <div class="svc-arch-medallion">${iconHtml}</div>
+                </div>`
+          }
+          <div class="svc-media-sheen"></div>
+          <div class="svc-media-scrim"></div>
+          <div class="svc-stage-overlay-top">
+            <span class="svc-stage-index">${num}${isFeatured ? ' · FEATURED' : ''}</span>
+            <span class="svc-stage-status">${escapeHtml(svc.status || 'Active')}</span>
+          </div>
+          <div class="svc-stage-overlay-bottom">
+            <div class="flex items-center gap-2">
+              ${cleanImg ? `<div class="svc-stage-icon-badge">${svgIcon(svc.icon || 'Globe', 18)}</div>` : ''}
+              ${svc.startingPrice ? `<span class="svc-stage-price-tag">${escapeHtml(svc.startingPrice)}</span>` : '<span class="svc-stage-price-tag">Custom Tailored</span>'}
+            </div>
+            <span style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.92);background:rgba(2,6,23,0.38);padding:4px 9px;border-radius:7px;backdrop-filter:blur(6px);">View Scope</span>
+          </div>
+        </div>`;
+      }
+
+      function renderServiceCardHtml(svc, idx, totalCount) {
+        const isFeatured = idx === 0 && totalCount >= 3;
+        const featuredCls = isFeatured ? 'svc-card-featured' : '';
+        const deliverables = extractServiceDeliverables(svc.details);
+        const visibleHighlights = deliverables.slice(0, isFeatured ? 4 : 3);
+
+        return `<article class="svc-showcase-card ${featuredCls}">
+          ${renderServiceVisualStage(svc, idx, isFeatured)}
+          <div class="svc-card-body">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div>
+                <h3 class="font-display text-heading" style="font-size:clamp(1.18rem,1.9vw,1.45rem);font-weight:700;line-height:1.25;">${escapeHtml(svc.name)}</h3>
+                ${svc.description ? `<p class="text-sm text-muted mt-2" style="line-height:1.6;">${escapeHtml(svc.description)}</p>` : ''}
+              </div>
+              ${
+                visibleHighlights.length > 0
+                  ? `<div class="svc-deliverables">
+                      ${visibleHighlights
+                        .map(
+                          (item) => `<div class="svc-deliverable-item">
+                            <span class="svc-check-icon">${svgIcon('Check', 11)}</span>
+                            <span>${escapeHtml(item)}</span>
+                          </div>`
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+            <div class="svc-card-footer">
+              <div>
+                <p class="text-xs text-dim">${svc.startingPrice ? 'Starting Investment' : 'Engagement'}</p>
+                <p class="font-mono text-sm text-cyan tabular-nums" style="font-weight:700;margin-top:2px;">${escapeHtml(svc.startingPrice || 'Custom Quote')}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="btn-secondary btn-view-service" data-id="${escapeHtml(svc.id)}" style="padding:8px 12px;font-size:12px;min-height:40px;">
+                  <span>Details</span>
+                </button>
+                <button type="button" class="svc-inquire-btn btn-inquire-service" data-svc-name="${escapeHtml(svc.name)}">
+                  <span>Inquire</span>${svgIcon('ArrowRight', 14)}
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }
+
+      function renderProjectCardHtml(proj, featured, customIcon) {
         const thumb = proj.thumbnailUrl || proj.screenshots?.[0] || '/src/assets/images/showcase_preview_web_1797256909562.jpg';
         const liveHref = sanitizeHref(proj.liveUrl);
         const techs = Array.isArray(proj.technologies) ? proj.technologies.slice(0, 5) : [];
+        const projIcon = resolveValidIconName(customIcon, 'FolderOpen');
         return `<article class="glass-card" style="overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <div style="aspect-ratio:${featured ? '16/9' : '4/3'};background:#f0fdf4;overflow:hidden;">
@@ -3854,6 +5061,7 @@
             </div>
             <div class="p-6" style="display:flex;flex-direction:column;gap:10px;">
               <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+                <span class="text-cyan inline-flex items-center" title="${escapeHtml(projIcon)}">${svgIcon(projIcon, 14)}</span>
                 <span>${escapeHtml(proj.category)}</span>
                 <span aria-hidden="true">·</span>
                 <span class="text-cyan" style="font-weight:500;">${escapeHtml(proj.status)}</span>
@@ -3942,7 +5150,8 @@
                 ? `<div style="padding:12px 14px;border-radius:10px;border:1px solid rgba(225,29,72,0.3);background:rgba(225,29,72,0.06);color:#9f1239;font-size:12px;line-height:1.55;">
                     <p style="font-weight:600;margin-bottom:4px;">Sign-in Notice</p>
                     <p>${escapeHtml(state.loginError)}</p>
-                    <div style="margin-top:8px;">
+                    <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+                      <a href="${escapeHtml(`https://console.firebase.google.com/project/${encodeURIComponent(state.firebaseConfig?.projectId || 'turing-reducer-k5v9p')}/authentication/settings`)}" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:700;text-decoration:underline;">Open Firebase Authorized Domains</a>
                       <a href="${escapeHtml(window.location.href)}" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:600;text-decoration:underline;">Open Admin Login in a New Tab</a>
                     </div>
                   </div>`
@@ -4165,6 +5374,18 @@
       function renderProfileWizard(cfg) {
         const st = state.profileSubTab;
         const show = (k) => st === 'all' || st === k;
+        const secIcons = {
+          ...DEFAULT_SECTION_ICONS,
+          ...(cfg.customization?.sections?.sectionIcons || {}),
+        };
+        const secIconPicker = (secKey, label) =>
+          renderIconPickerControl({
+            inputId: `prof-icon-${secKey}`,
+            label,
+            value: secIcons[secKey] || DEFAULT_SECTION_ICONS[secKey] || 'Code2',
+            defaultIcon: DEFAULT_SECTION_ICONS[secKey] || 'Code2',
+            dataAttrs: `data-sec-icon-key="${secKey}"`,
+          });
         const inp = (path, label, val, ph, type = 'text') =>
           `<div><label class="field-label">${escapeHtml(label)}</label><input type="${type}" class="input-ctrl cfg-input" data-path="${path}" value="${escapeHtml(val)}" placeholder="${escapeHtml(ph)}" /></div>`;
         const txt = (path, label, val, ph, rows = 3) =>
@@ -4212,6 +5433,16 @@
                   ${inp('personal.availability', 'Professional Availability', cfg.personal.availability, 'Demo: Available for new projects')}
                   ${txt('personal.aboutMe', 'About Me', cfg.personal.aboutMe, 'Demo: Concise summary of your engineering background...')}
                   ${txt('personal.detailedBiography', 'Detailed Biography', cfg.personal.detailedBiography, 'Demo: Full biography...', 5)}
+                  <div style="padding-top:16px;border-top:1px solid var(--dms-border);display:flex;flex-direction:column;gap:12px;">
+                    <h3 class="text-sm text-heading" style="font-weight:600;">About Section &amp; Info Badge Icons</h3>
+                    <div class="grid-3" style="gap:12px;">
+                      ${secIconPicker('about', 'About Section Icon')}
+                      ${secIconPicker('aboutLocation', 'Location Badge Icon')}
+                      ${secIconPicker('aboutExperience', 'Experience Badge Icon')}
+                      ${secIconPicker('aboutEmail', 'Email Badge Icon')}
+                      ${secIconPicker('aboutAvailability', 'Availability Badge Icon')}
+                    </div>
+                  </div>
                 </section>`
               : ''
           }
@@ -4234,6 +5465,11 @@
                     ${inp('socials.twitterX', 'X / Twitter URL', cfg.socials.twitterX, 'https://x.com/...', 'url')}
                     ${inp('socials.personalWebsite', 'Personal Website URL', cfg.socials.personalWebsite, 'https://...', 'url')}
                   </div>
+                  <div style="padding-top:16px;border-top:1px solid var(--dms-border);">
+                    <div class="grid-2" style="gap:12px;">
+                      ${secIconPicker('socials', 'Social Links Section Header Icon')}
+                    </div>
+                  </div>
                 </section>`
               : ''
           }
@@ -4247,6 +5483,19 @@
                   <div class="grid-2">
                     ${txt('professional.mission', 'My Mission', cfg.professional.mission, 'Demo: Your mission statement...', 4)}
                     ${txt('professional.vision', 'My Vision', cfg.professional.vision, 'Demo: Your vision statement...', 4)}
+                  </div>
+                  <div style="padding-top:16px;border-top:1px solid var(--dms-border);display:flex;flex-direction:column;gap:12px;">
+                    <h3 class="text-sm text-heading" style="font-weight:600;">Professional Sub-Section Icons</h3>
+                    <div class="grid-4" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+                      ${secIconPicker('introduction', 'Introduction Section Icon')}
+                      ${secIconPicker('mission', 'Mission Card Icon')}
+                      ${secIconPicker('vision', 'Vision Card Icon')}
+                      ${secIconPicker('experience', 'Experience Icon')}
+                      ${secIconPicker('education', 'Education Icon')}
+                      ${secIconPicker('certifications', 'Certifications Icon')}
+                      ${secIconPicker('workingProcess', 'Working Process Icon')}
+                      ${secIconPicker('achievements', 'Achievements Icon')}
+                    </div>
                   </div>
                   ${renderRepeater('workExperience', 'Work Experience', 'Add Experience', cfg.professional.workExperience, [
                     ['role', 'Role'], ['company', 'Company'], ['period', 'Period'], ['location', 'Location'], ['description', 'Description'],
@@ -4280,6 +5529,17 @@
                     ${inp('contact.preferredMethod', 'Preferred Contact Method', cfg.contact.preferredMethod, 'Demo: Email or WhatsApp')}
                   </div>
                   ${inp('contact.businessHours', 'Business Hours', cfg.contact.businessHours, 'Demo: Mon–Fri 9:00 AM – 6:00 PM')}
+                  <div style="padding-top:16px;border-top:1px solid var(--dms-border);display:flex;flex-direction:column;gap:12px;">
+                    <h3 class="text-sm text-heading" style="font-weight:600;">Contact Section &amp; Channel Icons</h3>
+                    <div class="grid-3" style="gap:12px;">
+                      ${secIconPicker('contact', 'Contact Section Icon')}
+                      ${secIconPicker('contactEmail', 'Email Channel Icon')}
+                      ${secIconPicker('contactPhone', 'Phone Channel Icon')}
+                      ${secIconPicker('contactWhatsapp', 'WhatsApp Channel Icon')}
+                      ${secIconPicker('contactAddress', 'Address Channel Icon')}
+                      ${secIconPicker('contactHours', 'Hours Channel Icon')}
+                    </div>
+                  </div>
                 </section>`
               : ''
           }
@@ -4334,7 +5594,12 @@
               <div><label class="field-label">Level (0–100)</label><input id="sk-level" type="number" min="0" max="100" class="input-ctrl tabular-nums" value="${ed?.level ?? 85}" /></div>
             </div>
             <div class="grid-2" style="gap:14px;">
-              <div><label class="field-label">Icon</label><select id="sk-icon" class="select-ctrl">${AVAILABLE_ICONS.map((ic) => `<option value="${ic}" ${(ed?.icon || 'Code2') === ic ? 'selected' : ''}>${ic}</option>`).join('')}</select></div>
+              ${renderIconPickerControl({
+                inputId: 'sk-icon',
+                label: 'Skill Icon',
+                value: ed?.icon || 'Code2',
+                defaultIcon: 'Code2',
+              })}
               <div><label class="field-label">Display Order</label><input id="sk-order" type="number" class="input-ctrl tabular-nums" value="${ed?.order ?? skills.length + 1}" /></div>
             </div>
             <div><label class="field-label">Description</label><textarea id="sk-desc" rows="2" class="textarea-ctrl" placeholder="Demo: How you use this skill...">${escapeHtml(ed?.description || '')}</textarea></div>
@@ -4351,7 +5616,10 @@
                 : skills
                     .map(
                       (sk) => `<div class="flex items-center justify-between gap-4 p-4" style="border-bottom:1px solid var(--dms-border);">
-                        <div><p class="text-sm text-heading" style="font-weight:600;">${escapeHtml(sk.name)} <span class="font-mono text-xs text-cyan tabular-nums">${sk.level}%</span></p><p class="text-xs text-muted">${escapeHtml(sk.category)} · ${sk.isPublished ? 'Published' : 'Draft'}</p></div>
+                        <div class="flex items-center gap-3" style="min-width:0;">
+                          <div class="icon-picker-badge" style="width:36px;height:36px;">${svgIcon(sk.icon || 'Code2', 17)}</div>
+                          <div style="min-width:0;"><p class="text-sm text-heading" style="font-weight:600;">${escapeHtml(sk.name)} <span class="font-mono text-xs text-cyan tabular-nums">${sk.level}%</span></p><p class="text-xs text-muted">${escapeHtml(sk.category)} · ${escapeHtml(resolveValidIconName(sk.icon || 'Code2', 'Code2'))} · ${sk.isPublished ? 'Published' : 'Draft'}</p></div>
+                        </div>
                         <div class="flex items-center gap-2">
                           <button type="button" class="btn-secondary btn-toggle-skill" data-id="${escapeHtml(sk.id)}" style="padding:6px 10px;">${svgIcon(sk.isPublished ? 'Eye' : 'EyeOff', 14)}</button>
                           <button type="button" class="btn-secondary btn-edit-skill" data-id="${escapeHtml(sk.id)}" style="padding:6px 10px;">${svgIcon('Edit2', 14)}</button>
@@ -4380,10 +5648,25 @@
             <div class="grid-2" style="gap:14px;">
               <div><label class="field-label">Service Name</label><input id="sv-name" class="input-ctrl" value="${escapeHtml(ed?.name || '')}" placeholder="Demo: Custom Web Application" required /></div>
               <div><label class="field-label">Starting Price (Optional)</label><input id="sv-price" class="input-ctrl" value="${escapeHtml(ed?.startingPrice || '')}" placeholder="Demo: From $2,500" /></div>
-              <div><label class="field-label">Icon</label><select id="sv-icon" class="select-ctrl">${AVAILABLE_ICONS.map((ic) => `<option value="${ic}" ${(ed?.icon || 'Globe') === ic ? 'selected' : ''}>${ic}</option>`).join('')}</select></div>
+              ${renderIconPickerControl({
+                inputId: 'sv-icon',
+                label: 'Service Icon',
+                value: ed?.icon || 'Globe',
+                defaultIcon: 'Globe',
+              })}
               <div><label class="field-label">Service Status</label><select id="sv-status" class="select-ctrl">${['Active', 'Available', 'Limited', 'Paused'].map((st) => `<option value="${st}" ${(ed?.status || 'Active') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
             </div>
-            <div><label class="field-label">Service Image URL (Optional — overrides icon if provided)</label><div class="flex gap-2"><input id="sv-img" class="input-ctrl" value="${escapeHtml(ed?.imageUrl || '')}" placeholder="https://... or upload" /><input id="sv-img-file" type="file" class="hidden" accept="image/*" /><button type="button" id="btn-sv-upload" class="btn-secondary">${svgIcon('Upload', 14)}<span>Upload</span></button></div></div>
+            <div>
+              <label class="field-label">Service Showcase Image (Optional — displayed large on service cards)</label>
+              <div class="flex flex-wrap items-center gap-3">
+                <div id="sv-img-preview" style="width:96px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--dms-border);background:#f4fbf7;display:flex;align-items:center;justify-content:center;color:#059669;flex-shrink:0;">
+                  ${sanitizeImageUrl(ed?.imageUrl) ? safeImgTag(ed.imageUrl, ed?.name || 'Service', '', 'width:100%;height:100%;object-fit:cover;') : svgIcon(ed?.icon || 'Globe', 24)}
+                </div>
+                <input id="sv-img" class="input-ctrl" style="flex:1;min-width:190px;" value="${escapeHtml(ed?.imageUrl || '')}" placeholder="https://... or upload showcase image" />
+                <input id="sv-img-file" type="file" class="hidden" accept="image/*" />
+                <button type="button" id="btn-sv-upload" class="btn-secondary">${svgIcon('Upload', 14)}<span>Upload Image</span></button>
+              </div>
+            </div>
             <div><label class="field-label">Service Description</label><textarea id="sv-desc" rows="2" class="textarea-ctrl" placeholder="Demo: Short summary...">${escapeHtml(ed?.description || '')}</textarea></div>
             <div><label class="field-label">Service Details</label><textarea id="sv-details" rows="3" class="textarea-ctrl" placeholder="Demo: Scope and deliverables...">${escapeHtml(ed?.details || '')}</textarea></div>
             <div class="flex flex-wrap items-center justify-between gap-4">
@@ -4399,7 +5682,10 @@
                 : services
                     .map(
                       (sv) => `<div class="flex items-center justify-between gap-4 p-4" style="border-bottom:1px solid var(--dms-border);">
-                        <div><p class="text-sm text-heading" style="font-weight:600;">${escapeHtml(sv.name)} ${sv.startingPrice ? `<span class="font-mono text-xs text-cyan">${escapeHtml(sv.startingPrice)}</span>` : ''}</p><p class="text-xs text-muted">${escapeHtml(sv.status)} · ${sv.isPublished ? 'Published' : 'Draft'}</p></div>
+                        <div class="flex items-center gap-3" style="min-width:0;">
+                          <div class="icon-picker-badge" style="width:36px;height:36px;">${svgIcon(sv.icon || 'Globe', 17)}</div>
+                          <div style="min-width:0;"><p class="text-sm text-heading" style="font-weight:600;">${escapeHtml(sv.name)} ${sv.startingPrice ? `<span class="font-mono text-xs text-cyan">${escapeHtml(sv.startingPrice)}</span>` : ''}</p><p class="text-xs text-muted">${escapeHtml(sv.status)} · ${escapeHtml(resolveValidIconName(sv.icon || 'Globe', 'Globe'))} · ${sv.isPublished ? 'Published' : 'Draft'}</p></div>
+                        </div>
                         <div class="flex items-center gap-2">
                           <button type="button" class="btn-secondary btn-toggle-svc" data-id="${escapeHtml(sv.id)}" style="padding:6px 10px;">${svgIcon(sv.isPublished ? 'Eye' : 'EyeOff', 14)}</button>
                           <button type="button" class="btn-secondary btn-edit-svc" data-id="${escapeHtml(sv.id)}" style="padding:6px 10px;">${svgIcon('Edit2', 14)}</button>
@@ -4417,6 +5703,7 @@
         return {
           name: '',
           category: '',
+          icon: 'FolderOpen',
           thumbnailUrl: '',
           screenshots: [],
           shortDescription: '',
@@ -4437,6 +5724,8 @@
       function renderProjectsAdmin(projects) {
         if (!state.projectDraft) state.projectDraft = getEmptyProjectDraft();
         const pd = state.projectDraft;
+        const projIcons = state.adminData?.draftConfig?.customization?.sections?.projectIcons || {};
+        const activeProjIcon = resolveValidIconName(pd.icon || (state.editingProjectId ? projIcons[state.editingProjectId] : '') || 'FolderOpen', 'FolderOpen');
         return `<div style="display:flex;flex-direction:column;gap:24px;">
           <div>
             <h1 class="section-title" style="font-size:26px;">Section F: Portfolio Project Management</h1>
@@ -4489,9 +5778,17 @@
             <div><label class="field-label">Short Description</label><textarea rows="2" class="textarea-ctrl proj-field" data-f="shortDescription" placeholder="Demo: Card overview...">${escapeHtml(pd.shortDescription)}</textarea></div>
             <div><label class="field-label">Detailed Description</label><textarea rows="4" class="textarea-ctrl proj-field" data-f="detailedDescription" placeholder="Demo: Full architecture and case study...">${escapeHtml(pd.detailedDescription)}</textarea></div>
 
-            <div>
-              <label class="field-label">Technologies Used (Comma-separated)</label>
-              <input id="pr-techs" class="input-ctrl" value="${escapeHtml(pd.technologies.join(', '))}" placeholder="Demo: TypeScript, React, Node.js, Firebase" />
+            <div class="grid-2" style="gap:14px;">
+              <div>
+                <label class="field-label">Technologies Used (Comma-separated)</label>
+                <input id="pr-techs" class="input-ctrl" value="${escapeHtml(pd.technologies.join(', '))}" placeholder="Demo: TypeScript, React, Node.js, Firebase" />
+              </div>
+              ${renderIconPickerControl({
+                inputId: 'pr-icon',
+                label: 'Project Category / Card Icon',
+                value: activeProjIcon,
+                defaultIcon: 'FolderOpen',
+              })}
             </div>
 
             <div class="grid-2" style="gap:14px;">
@@ -4521,7 +5818,7 @@
                       (p) => `<div class="flex flex-wrap items-center justify-between gap-4 p-4" style="border-bottom:1px solid var(--dms-border);">
                         <div class="flex items-center gap-3">
                           <div style="width:60px;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--dms-border);background:#f8fafc;">${safeImgTag(p.thumbnailUrl || p.screenshots?.[0], p.name, '', 'width:100%;height:100%;object-fit:cover;')}</div>
-                          <div><p class="text-sm text-heading" style="font-weight:600;">${escapeHtml(p.name)} ${p.featured ? '★' : ''}</p><p class="text-xs text-muted">${escapeHtml(p.category)} · ${escapeHtml(p.status)} · ${p.isPublished ? 'Published' : 'Draft'}</p></div>
+                          <div><p class="text-sm text-heading flex items-center gap-2" style="font-weight:600;"><span style="color:#059669;display:inline-flex;">${svgIcon(projIcons[p.id] || 'FolderOpen', 14)}</span><span>${escapeHtml(p.name)} ${p.featured ? '★' : ''}</span></p><p class="text-xs text-muted">${escapeHtml(p.category)} · ${escapeHtml(p.status)} · ${p.isPublished ? 'Published' : 'Draft'}</p></div>
                         </div>
                         <div class="flex items-center gap-2">
                           <button type="button" class="btn-secondary btn-toggle-proj" data-id="${escapeHtml(p.id)}" style="padding:6px 10px;">${svgIcon(p.isPublished ? 'Eye' : 'EyeOff', 14)}</button>
@@ -4643,6 +5940,28 @@
           </div>
 
           <div class="glass-card p-6" style="display:flex;flex-direction:column;gap:16px;">
+            <div>
+              <h2 class="text-lg text-heading" style="font-weight:600;">Section Icons &amp; UI Badges</h2>
+              <p class="text-xs text-muted mt-1">Customize the icons displayed across About, Skills, Services, Projects, Contact, and other website sections.</p>
+            </div>
+            <div class="grid-3" style="gap:12px;">
+              ${secKeys
+                .filter(([k]) => k !== 'hero')
+                .map(([k, lbl]) => {
+                  const secIconsMap = { ...DEFAULT_SECTION_ICONS, ...(c.sections.sectionIcons || {}) };
+                  return renderIconPickerControl({
+                    inputId: `app-sec-icon-${k}`,
+                    label: lbl,
+                    value: secIconsMap[k] || DEFAULT_SECTION_ICONS[k] || 'Code2',
+                    defaultIcon: DEFAULT_SECTION_ICONS[k] || 'Code2',
+                    dataAttrs: `data-sec-icon-key="${k}"`,
+                  });
+                })
+                .join('')}
+            </div>
+          </div>
+
+          <div class="glass-card p-6" style="display:flex;flex-direction:column;gap:16px;">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-lg text-heading" style="font-weight:600;">AI Auto-Welcome Voice (এআই স্বাগত ভয়েস)</h2>
@@ -4713,10 +6032,11 @@
       function renderMediaAdmin(media) {
         const folders = ['All', ...ALLOWED_STORAGE_FOLDERS];
         const filtered = state.mediaFilter === 'All' ? media : media.filter((m) => m.folder === state.mediaFilter);
+        const savedImgbb = getImgbbUploadKey();
         return `<div style="display:flex;flex-direction:column;gap:24px;">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 class="section-title" style="font-size:26px;">Firebase Storage Media Library</h1>
+              <h1 class="section-title" style="font-size:26px;">Media &amp; Asset Library</h1>
               <p class="text-sm text-muted mt-1">Organized uploads synced across profile/, cover/, logo/, projects/, services/, gallery/, and certificates/.</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -4725,6 +6045,16 @@
               </select>
               <input id="media-lib-upload" type="file" multiple class="hidden" accept="image/*" />
               <button type="button" id="btn-media-lib-upload" class="btn-primary">${svgIcon('Upload', 15)}<span>Upload Images</span></button>
+            </div>
+          </div>
+          <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3" style="background:#f8fefb;">
+            <div style="min-width:220px;flex:1;">
+              <p class="text-xs text-heading" style="font-weight:600;">Static Hosting Upload Key (Optional — ImgBB API Key)</p>
+              <p class="text-xs text-dim mt-1">Server upload works automatically here. Add a free ImgBB key only if you also upload images directly from static GitHub Pages.</p>
+            </div>
+            <div class="flex items-center gap-2" style="min-width:240px;flex:1;max-width:420px;">
+              <input id="input-imgbb-key" type="password" class="input-ctrl" style="padding:8px 12px;font-size:12px;" value="${escapeHtml(savedImgbb)}" placeholder="Optional ImgBB API key for static host" />
+              <button type="button" id="btn-save-imgbb-key" class="btn-secondary" style="padding:8px 14px;font-size:12px;white-space:nowrap;">Save Key</button>
             </div>
           </div>
           <div class="segmented-bar">
@@ -4823,14 +6153,118 @@
       }
 
       // =========================================================================
-      // 9. MODAL RENDERERS (PROJECT DETAILS & RESET CONFIRMATION)
+      // 9. MODAL RENDERERS (PROJECT & SERVICE BLUEPRINTS, RESET CONFIRMATION)
       // =========================================================================
+      function openServiceModal(svcId) {
+        const useDraft = state.previewMode && state.isAdmin;
+        const list = useDraft ? state.adminData.services : state.publicData.services;
+        const svc = list.find((s) => s.id === svcId);
+        if (!svc) return;
+
+        const cleanImg = sanitizeImageUrl(svc.imageUrl);
+        const deliverables = extractServiceDeliverables(svc.details);
+        const root = document.getElementById('modal-root');
+
+        root.innerHTML = `<div id="svc-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+          <div class="modal-panel" style="max-width:760px;">
+            <div class="flex items-center justify-between gap-4 p-6" style="border-bottom:1px solid var(--dms-border);">
+              <div>
+                <div class="flex items-center gap-2 text-xs text-muted">
+                  <span>Service Blueprint</span>
+                  <span>·</span>
+                  <span class="text-cyan" style="font-weight:600;">${escapeHtml(svc.status || 'Active')}</span>
+                  ${svc.startingPrice ? `<span>·</span><span class="font-mono text-heading" style="font-weight:700;">${escapeHtml(svc.startingPrice)}</span>` : ''}
+                </div>
+                <h2 class="text-xl text-heading mt-1" style="font-weight:700;">${escapeHtml(svc.name)}</h2>
+              </div>
+              <button type="button" id="close-svc-modal" class="btn-secondary" style="padding:8px;">${svgIcon('X', 18)}</button>
+            </div>
+            <div class="p-6" style="display:flex;flex-direction:column;gap:20px;">
+              <div style="aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--dms-border);background:#064e3b;">
+                ${
+                  cleanImg
+                    ? safeImgTag(cleanImg, svc.name, svc.name, 'width:100%;height:100%;object-fit:cover;')
+                    : `<div class="svc-arch-canvas svc-theme-0"><div class="svc-arch-medallion">${svgIcon(svc.icon || 'Globe', 36)}</div></div>`
+                }
+              </div>
+              ${svc.description ? `<p class="text-base" style="color:#1e293b;font-weight:500;line-height:1.65;">${escapeHtml(svc.description)}</p>` : ''}
+              ${
+                deliverables.length > 0
+                  ? `<div style="padding:18px;border-radius:14px;background:#f4fbf7;border:1px solid rgba(5,150,105,0.14);display:flex;flex-direction:column;gap:10px;">
+                      <p class="text-xs text-heading" style="font-weight:700;letter-spacing:0.04em;">INCLUDED DELIVERABLES &amp; SCOPE</p>
+                      <div class="svc-deliverables">
+                        ${deliverables
+                          .map(
+                            (d) => `<div class="svc-deliverable-item">
+                              <span class="svc-check-icon">${svgIcon('Check', 11)}</span>
+                              <span>${escapeHtml(d)}</span>
+                            </div>`
+                          )
+                          .join('')}
+                      </div>
+                    </div>`
+                  : ''
+              }
+              <div class="flex flex-wrap items-center justify-between gap-4" style="padding-top:14px;border-top:1px solid var(--dms-border);">
+                <div>
+                  <p class="text-xs text-dim">Starting Investment</p>
+                  <p class="font-mono text-base text-cyan tabular-nums" style="font-weight:700;">${escapeHtml(svc.startingPrice || 'Custom Tailored Quote')}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="button" id="btn-modal-svc-inquire" class="svc-inquire-btn">
+                    <span>Request ${escapeHtml(svc.name)}</span>${svgIcon('ArrowRight', 14)}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+        attachSafeImageFallbacks(root);
+        document.getElementById('close-svc-modal').onclick = () => (root.innerHTML = '');
+        document.getElementById('svc-modal-backdrop').onclick = (e) => {
+          if (e.target.id === 'svc-modal-backdrop') root.innerHTML = '';
+        };
+        document.getElementById('btn-modal-svc-inquire').onclick = () => {
+          root.innerHTML = '';
+          routeServiceInquiryToContact(svc.name);
+        };
+      }
+
+      function routeServiceInquiryToContact(serviceName) {
+        const contactSection = document.getElementById('contact');
+        const subjectInput = document.getElementById('cf-subject');
+        const nameInput = document.getElementById('cf-name');
+        const formEl = document.getElementById('public-contact-form');
+        if (subjectInput && serviceName) {
+          subjectInput.value = `Service Inquiry: ${serviceName}`;
+        }
+        if (contactSection) {
+          contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (formEl) {
+          formEl.style.transition = 'box-shadow 0.3s ease, border-color 0.3s ease';
+          formEl.style.borderColor = '#10b981';
+          formEl.style.boxShadow = '0 0 0 4px rgba(16, 185, 129, 0.18), 0 20px 44px -16px rgba(5, 150, 105, 0.25)';
+          setTimeout(() => {
+            formEl.style.borderColor = '';
+            formEl.style.boxShadow = '';
+          }, 1800);
+        }
+        setTimeout(() => nameInput?.focus({ preventScroll: true }), 450);
+        if (serviceName) {
+          showToast('info', `Selected "${serviceName}" — complete your inquiry below.`);
+        }
+      }
+
       function openProjectModal(projId) {
         const useDraft = state.previewMode && state.isAdmin;
+        const cfg = useDraft ? state.adminData.draftConfig : state.publicData.config;
         const list = useDraft ? state.adminData.projects : state.publicData.projects;
         const proj = list.find((p) => p.id === projId);
         if (!proj) return;
 
+        const projIcon = resolveValidIconName(cfg?.customization?.sections?.projectIcons?.[proj.id], 'FolderOpen');
         const images = [
           ...(proj.thumbnailUrl ? [proj.thumbnailUrl] : []),
           ...(proj.screenshots || []).filter((s) => s !== proj.thumbnailUrl),
@@ -4843,9 +6277,12 @@
         root.innerHTML = `<div id="proj-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
           <div class="modal-panel">
             <div class="flex items-center justify-between gap-4 p-6" style="border-bottom:1px solid var(--dms-border);">
-              <div>
-                <div class="flex items-center gap-2 text-xs text-muted"><span>${escapeHtml(proj.category)}</span><span>·</span><span class="text-cyan">${escapeHtml(proj.status)}</span></div>
-                <h2 class="text-xl text-heading mt-1" style="font-weight:700;">${escapeHtml(proj.name)}</h2>
+              <div class="flex items-center gap-3" style="min-width:0;">
+                <span class="icon-picker-badge" style="width:40px;height:40px;">${svgIcon(projIcon, 20)}</span>
+                <div style="min-width:0;">
+                  <div class="flex items-center gap-2 text-xs text-muted"><span>${escapeHtml(proj.category)}</span><span>·</span><span class="text-cyan">${escapeHtml(proj.status)}</span></div>
+                  <h2 class="text-xl text-heading mt-1 truncate" style="font-weight:700;">${escapeHtml(proj.name)}</h2>
+                </div>
               </div>
               <button type="button" id="close-proj-modal" class="btn-secondary" style="padding:8px;">${svgIcon('X', 18)}</button>
             </div>
@@ -5176,6 +6613,12 @@
         if (dock && ev.target instanceof Node && dock.contains(ev.target)) {
           return;
         }
+        if (
+          ev.target instanceof Element &&
+          ev.target.closest('#footer-secret-logo, #footer-secret-trigger')
+        ) {
+          return;
+        }
         if (voiceEngine.status === 'playing') {
           detachFirstGestureListener();
           return;
@@ -5258,7 +6701,7 @@
         lastVoiceDockSignature = nextSig;
 
         if (voiceEngine.collapsed) {
-          root.innerHTML = `<button type="button" id="btn-voice-restore" class="ai-voice-dock" style="padding:10px 14px;cursor:pointer;gap:8px;max-width:none;" title="AI স্বাগত গাইড চালু করুন">
+          root.innerHTML = `<button type="button" id="btn-voice-restore" class="ai-voice-dock" style="left:auto;right:14px;width:auto;padding:10px 14px;cursor:pointer;gap:8px;max-width:none;" title="AI স্বাগত গাইড চালু করুন">
             <span class="ai-voice-btn-main" style="width:32px;height:32px;border-radius:10px;">${svgIcon('Volume2', 16)}</span>
             <span style="font-size:12px;font-weight:700;color:#0f172a;">AI বাংলা ভয়েস</span>
           </button>`;
@@ -5633,17 +7076,29 @@
       let secretTriggerClicks = [];
 
       function bindFooterSecretTrigger() {
-        const handleSecretClick = () => {
+        const openAdminPanel = (e) => {
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          detachFirstGestureListener();
+          stopBrowserSpeech();
+          if (voiceEngine.audioEl) {
+            try { voiceEngine.audioEl.pause(); } catch {}
+          }
+          navigateTo(state.user && state.isAdmin ? '/admin/dashboard' : '/admin');
+        };
+        document.getElementById('footer-secret-logo')?.addEventListener('click', openAdminPanel);
+        document.getElementById('footer-secret-trigger')?.addEventListener('click', (e) => {
+          e.stopPropagation();
           const now = Date.now();
           secretTriggerClicks = secretTriggerClicks.filter((t) => now - t <= 2500);
           secretTriggerClicks.push(now);
           if (secretTriggerClicks.length >= 3) {
             secretTriggerClicks = [];
-            navigateTo(state.user && state.isAdmin ? '/admin/dashboard' : '/admin');
+            openAdminPanel();
           }
-        };
-        document.getElementById('footer-secret-logo')?.addEventListener('click', handleSecretClick);
-        document.getElementById('footer-secret-trigger')?.addEventListener('click', handleSecretClick);
+        });
       }
 
       function bindSpaLinks() {
@@ -5801,6 +7256,25 @@
 
         document.querySelectorAll('.btn-view-project').forEach((btn) => {
           btn.addEventListener('click', () => openProjectModal(btn.dataset.id));
+        });
+
+        document.querySelectorAll('.btn-view-service').forEach((el) => {
+          el.addEventListener('click', () => openServiceModal(el.dataset.id));
+          if (el.getAttribute('role') === 'button') {
+            el.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openServiceModal(el.dataset.id);
+              }
+            });
+          }
+        });
+
+        document.querySelectorAll('.btn-inquire-service').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            routeServiceInquiryToContact(btn.dataset.svcName || '');
+          });
         });
 
         // Contact form submission (Firestore messages collection)
@@ -6072,6 +7546,49 @@
           });
         });
 
+        // Searchable Categorized Icon Picker triggers across Profile, Skills, Services, Projects, About, Contact & Appearance
+        document.querySelectorAll('.btn-open-icon-picker').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.dataset.targetInput;
+            const defaultIcon = btn.dataset.defaultIcon || 'Code2';
+            const title = btn.dataset.title || 'Choose Icon';
+            const inputEl = document.getElementById(targetId);
+            const currentIcon = inputEl?.value || defaultIcon;
+            openIconPickerModal({
+              title,
+              currentIcon,
+              defaultIcon,
+              onSelect: (chosenIcon) => {
+                const resolved = resolveValidIconName(chosenIcon, defaultIcon);
+                syncIconPickerPreviewDom(targetId, resolved);
+                const secKey = inputEl?.dataset?.secIconKey;
+                if (secKey && state.adminData?.draftConfig?.customization?.sections) {
+                  if (!state.adminData.draftConfig.customization.sections.sectionIcons) {
+                    state.adminData.draftConfig.customization.sections.sectionIcons = { ...DEFAULT_SECTION_ICONS };
+                  }
+                  state.adminData.draftConfig.customization.sections.sectionIcons[secKey] = resolved;
+                  document.querySelectorAll(`[data-sec-icon-key="${secKey}"]`).forEach((el) => {
+                    if (el.id && el.id !== targetId) {
+                      syncIconPickerPreviewDom(el.id, resolved);
+                    }
+                  });
+                  state.hasUnsavedChanges = true;
+                }
+                if (targetId === 'pr-icon' && state.projectDraft) {
+                  state.projectDraft.icon = resolved;
+                }
+                if (targetId === 'sv-icon') {
+                  const svImgVal = document.getElementById('sv-img')?.value;
+                  const prevBox = document.getElementById('sv-img-preview');
+                  if (prevBox && !sanitizeImageUrl(svImgVal)) {
+                    prevBox.innerHTML = svgIcon(resolved, 24);
+                  }
+                }
+              },
+            });
+          });
+        });
+
         document.getElementById('btn-ai-draft-voice')?.addEventListener('click', async () => {
           const btn = document.getElementById('btn-ai-draft-voice');
           if (!state.user) return;
@@ -6195,7 +7712,7 @@
               const url = await uploadImageAsset(file, inp.dataset.folder || 'gallery');
               setByPath(state.adminData.draftConfig, inp.dataset.imgKey, url);
               state.hasUnsavedChanges = true;
-              showToast('success', 'Image uploaded to Firebase Storage.');
+              showToast('success', 'Image uploaded and saved to Media Library.');
               render(true);
             } catch (err) {
               showToast('error', err instanceof Error ? err.message : 'Upload failed.');
@@ -6306,13 +7823,28 @@
         document.getElementById('btn-sv-upload')?.addEventListener('click', () => {
           document.getElementById('sv-img-file')?.click();
         });
+        document.getElementById('sv-img')?.addEventListener('input', (e) => {
+          const prevBox = document.getElementById('sv-img-preview');
+          if (!prevBox) return;
+          const clean = sanitizeImageUrl(e.target.value);
+          prevBox.innerHTML = clean
+            ? safeImgTag(clean, 'Service preview', '', 'width:100%;height:100%;object-fit:cover;')
+            : svgIcon(document.getElementById('sv-icon')?.value || 'Globe', 24);
+          attachSafeImageFallbacks(prevBox);
+        });
         document.getElementById('sv-img-file')?.addEventListener('change', async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
           try {
             const url = await uploadImageAsset(f, 'services');
-            document.getElementById('sv-img').value = url;
-            showToast('success', 'Service image uploaded.');
+            const input = document.getElementById('sv-img');
+            if (input) input.value = url;
+            const prevBox = document.getElementById('sv-img-preview');
+            if (prevBox) {
+              prevBox.innerHTML = safeImgTag(url, f.name, '', 'width:100%;height:100%;object-fit:cover;');
+              attachSafeImageFallbacks(prevBox);
+            }
+            showToast('success', 'Service showcase image uploaded.');
           } catch (err) {
             showToast('error', err instanceof Error ? err.message : 'Service image upload failed.');
           } finally {
@@ -6454,6 +7986,10 @@
             showToast('error', 'Project Name and Category are required.');
             return;
           }
+          const selectedProjIcon = resolveValidIconName(
+            document.getElementById('pr-icon')?.value || pd.icon || 'FolderOpen',
+            'FolderOpen'
+          );
           const payload = {
             name: pd.name.trim().slice(0, FIELD_LIMITS.PROJECT_NAME),
             category: pd.category.trim().slice(0, 80),
@@ -6473,7 +8009,26 @@
             order: Number(pd.order) || 1,
           };
           try {
-            await upsertItem('projects', payload, state.editingProjectId);
+            const savedId = await upsertItem('projects', payload, state.editingProjectId);
+            if (state.adminData?.draftConfig?.customization?.sections) {
+              if (!state.adminData.draftConfig.customization.sections.projectIcons) {
+                state.adminData.draftConfig.customization.sections.projectIcons = {};
+              }
+              state.adminData.draftConfig.customization.sections.projectIcons[savedId] = selectedProjIcon;
+              try {
+                const { settingsPayload } = buildSplitPayloads(state.adminData.draftConfig, state.user.uid, false);
+                await setDoc(doc(state.db, 'settings', 'draft'), settingsPayload);
+                if (state.adminData.hasPublishedConfig) {
+                  await updateDoc(doc(state.db, 'settings', 'published'), {
+                    [`sections.projectIcons.${savedId}`]: selectedProjIcon,
+                    updatedBy: state.user.uid,
+                    updatedAt: serverTimestamp(),
+                  });
+                }
+              } catch (iconErr) {
+                console.warn('Project saved, icon sync deferred until publish:', iconErr);
+              }
+            }
             state.editingProjectId = null;
             state.projectDraft = getEmptyProjectDraft();
             showToast('success', 'Project saved.');
@@ -6488,13 +8043,19 @@
             if (!pr) return;
             state.editingProjectId = pr.id;
             state.projectDraft = JSON.parse(JSON.stringify(pr));
+            const projIcons = state.adminData.draftConfig?.customization?.sections?.projectIcons || {};
+            state.projectDraft.icon = resolveValidIconName(projIcons[pr.id] || 'FolderOpen', 'FolderOpen');
             render(true);
           })
         );
         document.querySelectorAll('.btn-del-proj').forEach((b) =>
           b.addEventListener('click', async () => {
             try {
-              await removeItem('projects', b.dataset.id);
+              const delId = b.dataset.id;
+              await removeItem('projects', delId);
+              if (state.adminData?.draftConfig?.customization?.sections?.projectIcons?.[delId]) {
+                delete state.adminData.draftConfig.customization.sections.projectIcons[delId];
+              }
               showToast('success', 'Project deleted.');
             } catch {
               showToast('error', 'Failed to delete project.');
@@ -6603,13 +8164,28 @@
             }
           })
         );
+        document.getElementById('btn-save-imgbb-key')?.addEventListener('click', () => {
+          const inp = document.getElementById('input-imgbb-key');
+          const key = String(inp?.value || '').trim();
+          try {
+            if (key) {
+              window.localStorage.setItem('dms_imgbb_key', key);
+              showToast('success', 'ImgBB key saved for static hosting uploads.');
+            } else {
+              window.localStorage.removeItem('dms_imgbb_key');
+              showToast('info', 'ImgBB key cleared.');
+            }
+          } catch {
+            showToast('error', 'Could not access browser storage.');
+          }
+        });
         document.querySelectorAll('.btn-del-media').forEach((b) =>
           b.addEventListener('click', async () => {
             const mediaItem = state.adminData.media.find((m) => m.id === b.dataset.id);
             if (!mediaItem) return;
             try {
               await deleteMediaAsset(mediaItem);
-              showToast('success', 'Media deleted from Storage & library.');
+              showToast('success', 'Media deleted from library.');
             } catch {
               showToast('error', 'Failed to delete media.');
             }
